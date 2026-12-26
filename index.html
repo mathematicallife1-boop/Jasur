@@ -1082,6 +1082,7 @@ function done(){
 // ---- Ətraflı nəticə (müdavim və müəllim üçün) ----
 function qRes(z,r,i){
   const q=z.qs[i],d=(r.det||[])[i]||{a:null,p:0},P=q.pt??z.pts,N=q.ng??z.neg,w=ty(q)==="written",mx=w?(q.wp||z.pts):P;
+  if(d.m&&d.p!=null)return{st:d.p>=mx?"ok":d.p>0?"part":isAns(q,d.a)||d.p<0?"bad":"skip",p:d.p,mx,m:1};
   if(w){if(!isAns(q,d.a))return{st:"skip",p:0,mx};if(d.p==null)return{st:"pend",p:null,mx};return{st:d.p>=mx?"ok":d.p>0?"part":"bad",p:d.p,mx}}
   const g=grade(q,d.a,P,N);return{st:g.st,p:g.p,mx};
 }
@@ -1263,7 +1264,7 @@ function tqCard(q){
 }
 function trCard(q){
   const rs=results.filter(r=>r.qid===q.id);
-  return `<details class="rq" ontoggle="qTg('rq:${q.id}',this.open)" ${qOpen.has("rq:"+q.id)?"open":""}><summary><b>${esc(q.title)}</b> <span class="mu">(${rs.length})</span></summary>${rs.map(r=>`<div class="q"><div style="font-weight:600;margin-bottom:4px">${esc(r.name)} <span class="mu">${esc(r.grp||"")}</span></div><span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px"><b>${f2(r.score)}/${f2(r.max)}</b> <span class="mu">⏱ ${fmt(r.time||0)}</span>${r.st?` <span class="mu">${fD(r.st)} ${fT(r.st).slice(0,5)}–${fT(r.en).slice(0,5)}</span>`:""}${r.leaves?` <span class="er">⚠${r.leaves}</span>`:""}${r.det?` <button class="g" style="min-height:32px;padding:4px 8px" onclick="openRev('${r.id}')" title="Ətraflı bax">🔍</button>`:""}${r.det&&q.qs.some(x=>ty(x)==="written")?` <button class="g" style="min-height:32px;padding:4px 8px" onclick="openGrade('${r.id}')">${r.pend?"✍ Yoxla":"✍"}</button>`:""}</span></div>`).join("")}</details>`;
+  return `<details class="rq" ontoggle="qTg('rq:${q.id}',this.open)" ${qOpen.has("rq:"+q.id)?"open":""}><summary><b>${esc(q.title)}</b> <span class="mu">(${rs.length})</span></summary>${rs.map(r=>`<div class="q"><div style="font-weight:600;margin-bottom:4px">${esc(r.name)} <span class="mu">${esc(r.grp||"")}</span></div><span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px"><b>${f2(r.score)}/${f2(r.max)}</b> <span class="mu">⏱ ${fmt(r.time||0)}</span>${r.st?` <span class="mu">${fD(r.st)} ${fT(r.st).slice(0,5)}–${fT(r.en).slice(0,5)}</span>`:""}${r.leaves?` <span class="er">⚠${r.leaves}</span>`:""}${r.det?` <button class="g" style="min-height:32px;padding:4px 8px" onclick="openRev('${r.id}')" title="Ətraflı bax">🔍</button>`:""}${r.det?` <button class="g" style="min-height:32px;padding:4px 8px" onclick="openGrade('${r.id}')" title="Nəticəni düzəlt">${r.pend?"✍ Yoxla":"✏ Düzəlt"}</button>`:""}</span></div>`).join("")}</details>`;
 }
 let bt=null,bd=newBd(),gid=null,bi=-1,pv=[];
 function newBd(t){
@@ -1537,6 +1538,7 @@ async function rescore(qid,qs,old,pts,neg){
     qs.forEach((q,i)=>{
       const P=q.pt??pts,N=q.ng??neg,w=ty(q)==="written",o=(q._i!=null&&old[q._i]&&ty(old[q._i])===ty(q))?r0.det[q._i]:null,a=o?(o.a??null):null;
       max+=w?(q.wp||pts):P;
+      if(o&&o.m&&o.p!=null){const mx=w?(q.wp||pts):P,p=Math.min(mx,o.p);sum+=p;c[p>=mx?"ok":p>0?"part":isAns(q,a)||p<0?"bad":"skip"]++;det.push({a,p,m:1});return}
       if(w){
         if(!isAns(q,a)){c.skip++;det.push({a,p:0});return}
         const p=(o&&o.p!=null)?Math.min(o.p,q.wp||pts):null;
@@ -1569,15 +1571,25 @@ function openGrade(id){gid=id;view="grade";render()}
 function grading(){
   const r=results.find(x=>x.id===gid),q=quizzes.find(x=>x.id===(r&&r.qid));
   if(!r||!q){view="home";return render()}
-  A.innerHTML=`<h1>✍ Yazılı cavablar</h1><p class="mu">${esc(r.name)} · ${esc(q.title)}</p>`+q.qs.map((x,i)=>ty(x)!=="written"?"":`<div class="c"><b>${i+1}. ${x.q&&String(x.q).trim()?M(x.q):"(şəkilli sual)"}</b>${x.img?`<img src="${x.img}" alt="" onclick="zoomImg(this.src)" style="width:100%;height:auto;border-radius:10px;margin:6px 0;cursor:zoom-in">`:""}<div>${isAns(x,(r.det[i]||{}).a)?wView((r.det[i]||{}).a):`<span class="mu">Cavab yoxdur</span>`}</div>${x.rub?`<p class="mu">Meyar: ${esc(x.rub)}</p>`:""}<label>Bal (0–${x.wp||q.pts})</label><input id="gp${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="0 – ${fn(x.wp||q.pts)} (kəsr: 50/29)" max="${x.wp||q.pts}" value="${(r.det[i]||{}).p??""}"></div>`).join("")+`<div class="r"><button class="g" onclick="view='home';render()">Geri</button><button onclick="saveGrade()">Saxla</button></div>`;
+  A.innerHTML=`<div class="r"><h1>✏ Nəticəni düzəlt</h1></div><p class="mu">${esc(r.name)} · ${esc(q.title)}<br>Hər sual üçün balı əl ilə dəyişə bilərsiniz. Boş buraxsanız bal avtomatik hesablanır (yazılı suallar istisna: onlara bal yazmaq lazımdır). Cavab açarını və ya sualı dəyişmək üçün sınağın ✏️ düyməsindən istifadə edin, nəticələr avtomatik yenilənəcək.</p>`+q.qs.map((x,i)=>{
+    const d=r.det[i]||{a:null,p:0},w=ty(x)==="written",mx=w?(x.wp||q.pts):(x.pt??q.pts),N=x.ng??q.neg;
+    const au=w?null:grade(x,d.a,x.pt??q.pts,N).p,s0=qRes(q,r,i);
+    const val=d.m||w?(d.p??""):"";
+    return `<div class="c"><b>${i+1}. <span class="mu">${TL[ty(x)]}</span> ${x.q&&String(x.q).trim()?M(x.q):"(şəkilli sual)"}</b>${x.img?`<img src="${x.img}" alt="" onclick="zoomImg(this.src)" style="width:100%;height:auto;border-radius:10px;margin:6px 0;cursor:zoom-in">`:""}<div style="margin:6px 0">${showAns(x,d.a)}</div>${w?(x.rub?`<p class="mu">Meyar: ${esc(x.rub)}</p>`:""):`<p class="mu" style="margin:2px 0">Düzgün cavab: ${corr(x)} · avtomatik bal: <b>${fn(au)}</b>${d.m?" · <span class='er'>əl ilə dəyişilib</span>":""}</p>`}<label>Bal (${w?"0":"-"+fn(N)} … ${fn(mx)})</label><input id="gp${i}" type="text" inputmode="decimal" autocomplete="off" placeholder="${w?"0 – "+fn(mx)+" (kəsr: 50/29)":"avtomatik: "+fn(au)}" value="${val===""?"":fn(val)}"></div>`}).join("")+`<div class="r"><button class="g" onclick="view='home';render()">Geri</button><button onclick="saveGrade()">Saxla</button></div>`;
 }
 async function saveGrade(){
   const r={...results.find(x=>x.id===gid)},q=quizzes.find(x=>x.id===r.qid);
-  r.det=r.det.map(d=>({...d}));
-  q.qs.forEach((x,i)=>{if(ty(x)!=="written")return;const v=$("gp"+i).value;if(!r.det[i])r.det[i]={a:null,p:0};r.det[i].p=v!==""?Math.min(x.wp||q.pts,Math.max(0,num(v)||0)):(r.det[i].a?null:0);});
+  r.det=q.qs.map((_,i)=>({...(r.det[i]||{a:null,p:0})}));
+  q.qs.forEach((x,i)=>{const e=$("gp"+i);if(!e)return;const v=e.value.trim(),d=r.det[i],w=ty(x)==="written",mx=w?(x.wp||q.pts):(x.pt??q.pts),N=x.ng??q.neg;
+    if(w){d.p=v!==""?Math.min(mx,Math.max(0,num(v)||0)):(isAns(x,d.a)?null:0);return}
+    if(v===""){delete d.m;d.p=grade(x,d.a,mx,N).p;return}
+    const n=Math.min(mx,Math.max(-N,num(v)||0)),au=grade(x,d.a,mx,N).p;
+    if(Math.abs(n-au)<1e-9){delete d.m;d.p=au}else{d.m=1;d.p=n}});
+  const c={ok:0,bad:0,part:0,pend:0,skip:0};
+  q.qs.forEach((_,i)=>{c[qRes(q,r,i).st]++});
+  r.ok=c.ok;r.bad=c.bad;r.part=c.part;r.pend=c.pend;r.skipped=c.skip;
   r.score=Math.max(0,+r.det.reduce((a,d)=>a+(d.p||0),0).toFixed(6));
-  r.pend=r.det.filter((d,i)=>ty(q.qs[i])==="written"&&d.p==null).length;
-  r.gt=Date.now();await save("results",r);view="home";render();
+  r.gt=Date.now();await save("results",r);view="tres";render();
 }
 function imgPrep(f,max,q){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const url=c.toDataURL("image/jpeg",q);URL.revokeObjectURL(u);ok({url,b64:url.split(",")[1]})};im.onerror=()=>no(new Error("Şəkil oxunmadı: "+f.name));im.src=u})}
 
