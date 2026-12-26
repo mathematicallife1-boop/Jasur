@@ -937,11 +937,12 @@ function setA(v,rr){
   if(view==="prev"){ps[pi]=v}else{const q=cur.qs[idx],was=isAns(q,ans[idx]);ans[idx]=v;if(!rr&&was!==isAns(q,v))ribUp()}
   if(rr)(view==="prev"?prev:take)();
 }
+function numIn(e){let v=e.value.replace(/[^0-9.,]/g,"");const k=v.search(/[.,]/);if(k>=0)v=v.slice(0,k+1)+v.slice(k+1).replace(/[.,]/g,"");if(v!==e.value)e.value=v;setA(v)}
 function setM(i,j){const q=curQ(),a=q.L.map((_,k)=>sa(getA(),k).slice()),x=a[i],p=x.indexOf(j);if(p>=0)x.splice(p,1);else x.push(j);x.sort((u,v)=>u-v);setA(a,1)}
 function qInput(q){
   const a=getA(),t=ty(q);
   if(t==="closed")return q.o.map((o,i)=>`<button class="o ${a===i?"s":""}" onclick="setA(${i},1)">${M(o)}</button>`).join("");
-  if(t==="open")return `<input value="${esc(a||"")}" placeholder="Cavabı (kod/rəqəm) yazın" oninput="setA(this.value)" autocomplete="off">`;
+  if(t==="open")return `<input value="${esc(a||"")}" inputmode="decimal" placeholder="Cavabı yazın (natural ədəd və ya onluq kəsr)" oninput="numIn(this)" autocomplete="off">`;
   if(t==="written")return `<div class="mu" style="margin-bottom:4px">Düstur və simvolları aşağıdakı düymələrlə əlavə edin. Məsələn: x² + 2x − 3 = 0, √(x+1), (a+b)/(c+d)</div><div class="fm">${FM.map((f,i)=>`<button type="button" onclick="fIns(${i})">${f[0]}</button>`).join("")}</div><textarea id="wa" rows="8" placeholder="Həlli və cavabı yazın" oninput="setW(this.value)">${esc(wGet(a).t)}</textarea>
   <div class="mu" style="margin-top:2px">Dəftərdə yazdığınız həllin şəklini də əlavə edə bilərsiniz (ən çox 4 şəkil).</div>
   <div class="r" style="margin:8px 0;justify-content:flex-start;flex-wrap:wrap"><label class="fb">📷 Kamera ilə çək<input type="file" accept="image/*" capture="environment" hidden onchange="wImg(this)"></label><label class="fb">🖼 Yaddaşdan yüklə<input type="file" accept="image/*" multiple hidden onchange="wImg(this)"></label></div>
