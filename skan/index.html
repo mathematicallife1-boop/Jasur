@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CavabSkan</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#fbdfe7">
+<meta name="claude:search" content="Azerbaijani-language OMR answer sheet scanner for teachers. Build an exam, print bubble answer sheets as PDF, enter the key, scan filled sheets with the camera or from photos, and get scores, rankings, question analysis, Excel export and result messages by WhatsApp, SMS or e-mail. Pink and graphite bubble-sheet look. Similar to EvalBee, ZipGrade or an optical mark reader.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1418);--ink:light-dark(#29232a,#f6e9ee);--soft:light-dark(#6d5f68,#bfa9b3);--field:light-dark(#fbdfe7,#3a2029);--line:light-dark(#eccbd5,#4d303a);--acc:light-dark(#b8124f,#ff7ba5);--on:light-dark(#fff,#2a0713);--ok:light-dark(#0b7a4b,#5fd39c);--bad:light-dark(#c22f12,#ff8f73);--warn:light-dark(#8a5a00,#f2bd57)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,6vw,40px);line-height:1.08;letter-spacing:-.01em;text-wrap:balance}h2{font-size:21px;line-height:1.2}h3{font-size:17px}
+.scroll{overflow-x:auto}a{color:var(--acc)}
+button,.btn{font:500 16px/1.2 Rubik,system-ui,sans-serif;min-height:46px;padding:10px 18px;border-radius:24px;border:1.5px solid var(--acc);background:none;color:var(--acc);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;position:relative}
+.pri{background:var(--acc);color:var(--on)}.txt{border-color:transparent;padding-inline:10px}.dan{color:var(--bad);border-color:transparent;padding-inline:10px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:16px/1.3 Rubik,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;width:100%}
+input[type=checkbox]{width:24px;min-height:24px;height:24px;accent-color:var(--acc);flex:none;padding:0}
+label{display:grid;gap:5px;font-size:14px;color:var(--soft)}label.ck{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.stackv{display:grid;gap:18px}.mut{color:var(--soft)}.sm{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--field)}
+.in{max-width:1120px;margin:auto;padding-inline:max(16px,4vw)}
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding-block:10px}
+.logo{font-weight:700;font-size:20px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:9px;margin-right:auto}
+.logo i{display:flex;gap:3px}.logo i b{width:13px;height:13px;border-radius:50%;border:2px solid var(--acc)}.logo i b:nth-child(2){background:var(--acc)}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--ink);text-decoration:none;border-radius:22px}
+nav a[aria-current]{background:var(--acc);color:var(--on)}
+main{padding-block:26px 70px}
+.exh{background:var(--field)}.exh .in{padding-block:6px 0}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:12px}
+.tabs a{flex:none;padding:11px 14px;color:var(--ink);text-decoration:none;border-radius:14px 14px 0 0}.tabs a[aria-current]{background:var(--bg);color:var(--acc);font-weight:500}
+@media(max-width:480px){.tabs{gap:0;margin-inline:-8px}.tabs a{padding:11px 9px;font-size:15px}}
+</style>
+<header><div class="in"><a class="logo" href="#imtahanlar"><i aria-hidden="true"><b></b><b></b><b></b></i>CavabSkan</a>
+<nav aria-label="Əsas"><a href="#imtahanlar">İmtahanlar</a><a href="#mudavimler">Müdavimlər</a><a href="#ehtiyat">Ehtiyat</a></nav></div></header>
+<div id="exh" class="exh" hidden></div>
+<style>
+.empty{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:30px;align-items:center;background:var(--field);border-radius:24px;padding:clamp(20px,4vw,44px);overflow:hidden}
+.empty canvas{width:100%;max-width:330px;justify-self:center;transform:rotate(4deg) translateY(12%);box-shadow:0 12px 30px #0003;background:#fff}
+.empty p{margin-block:14px 20px}
+@media(max-width:640px){.empty{grid-template-columns:minmax(0,1fr)}.empty canvas{max-width:230px;margin-bottom:-90px;transform:rotate(4deg)}}
+.exams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:4px 34px}
+.exams>a{display:grid;grid-template-columns:74px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;align-items:center}
+.exams canvas{width:74px;border:1px solid var(--line);background:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.sheet{width:100%;background:#fff;border:1px solid var(--line);display:block;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.sec{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(4,minmax(0,1fr)) 44px;gap:8px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}
+.sec button{padding:0;font-size:22px}
+@media(max-width:560px){.sec{grid-template-columns:repeat(4,minmax(0,1fr))}.sec>:first-child{grid-column:1/4}.sec>button{grid-column:4;grid-row:1}}
+.note{background:var(--field);border-radius:12px;padding:12px 16px}
+.keys{columns:350px auto;column-gap:36px}
+.k{break-inside:avoid;display:flex;align-items:center;gap:6px;padding:4px 0;min-height:52px}.k.t{align-items:flex-start}
+.k>b{width:32px;text-align:right;flex:none;margin-right:6px;font-variant-numeric:tabular-nums}.k.t>b{padding-top:9px}
+.k .ops{display:flex;gap:5px;flex:1;flex-wrap:wrap}.k .ops+*{flex:none}
+.o{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border-color:var(--line);color:var(--soft)}.o::after{content:"";position:absolute;inset:-4px -3px}.o[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.mt{display:grid;grid-template-columns:repeat(3,40px);gap:5px;justify-items:center;padding-top:9px}.k .pt{width:82px;font-size:16px;padding:6px 7px;min-height:40px;text-align:right}
+.cam{position:relative;background:#120c0f;color:#fff;border-radius:18px;overflow:hidden;aspect-ratio:3/4;max-height:74vh;display:grid;place-items:center;width:100%}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam>div{position:relative;padding:24px;text-align:center;display:grid;gap:12px;justify-items:center;max-width:360px}
+.cam .st{position:absolute;bottom:12px;left:12px;right:12px;max-width:none;padding:9px 14px;background:#000b;border-radius:12px;z-index:2}
+.cam .btn,.cam button{color:#fff;border-color:#fff}.cam .pri{background:#fff;color:#8e0d3c}
+.fi{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.big{font-size:46px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.tri{display:flex;gap:18px;flex-wrap:wrap}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.figs{display:flex;flex-wrap:wrap;gap:14px 40px}.figs b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.res{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);padding:12px 4px;align-items:center;font-weight:400}
+.res .bar{grid-column:2/4}.res strong{font-variant-numeric:tabular-nums;font-size:18px}
+.bar{height:7px;border-radius:4px;background:var(--field);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.an{display:grid;grid-template-columns:36px minmax(0,1fr) 52px;gap:2px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.an .d{grid-column:2/4}
+.an .d span{margin-right:14px}.an .d .ok{font-weight:700}
+.ed{display:grid;grid-template-columns:34px minmax(0,1.2fr) minmax(0,1fr) 62px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.ed>:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.per{display:grid;grid-template-columns:58px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+dialog{border:0;border-radius:20px;padding:22px;width:min(560px,calc(100vw - 24px));max-height:92dvh;overflow:auto;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#1b0a12a8}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;z-index:9;width:max-content;max-width:92vw}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line)}.sr .res{border:0}
+</style>
+<main class="in" id="app"><p>Yüklənir…</p></main>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+<script>
+{
+/* ===== Mühərrik: vərəq quruluşu, çəkmə, oxuma, bal ===== */
+const TYPES={closed:'Qapalı',tf:'Doğru / Yanlış',open:'Açıq (kodlaşdırılan)',match:'Uyğunluq',written:'Yazılı'};
+/* lay 3: növlər üzrə bölmələr, uyğunluqda sütun 1–3, sətir a–e. Köhnə çaplar üçün lay 1 və 2 saxlanır.
+   Kodlaşdırma: yeni formada 0–9 və ən altda vergül (lay 2+); köhnə çap olunmuş vərəqlərdə əvvəldə - və vergül */
+const SYM2=[...'0123456789,'],SYM1=[...'-,0123456789'],symOf=ex=>ex.lay>=2?SYM2:SYM1,WL=['0','⅓','½','⅔','1'],WV=[0,1/3,.5,2/3,1],ANCH=[66.6,121.2,175.8,230.4];
+const letters=q=>q.type==='tf'?'DY':'ABCDEF'.slice(0,q.opts||5);
+const parseN=s=>{s=String(s??'').trim().replace(/,/g,'.').replace(/\s/g,'');const m=/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/.exec(s);if(m)return+m[2]?m[1]/m[2]:null;return s&&isFinite(s)?+s:null};
+function questions(ex){const r=[];let n=0;for(const s of ex.sections)for(let i=0;i<s.count;i++){n++;r.push({n,type:s.type,opts:s.type==='tf'?2:s.opts,raw:ex.pts&&ex.pts[n]!=null?ex.pts[n]:s.pts,pts:parseN(ex.pts&&ex.pts[n]!=null?ex.pts[n]:s.pts)||0,neg:parseN(s.neg)||0})}return r}
+/* Bütün ölçülər millimetrlə, A4 */
+const HEAD={closed:'Qapalı suallar',tf:'Doğru / yanlış suallar',open:'Kodlaşdırılan açıq suallar',match:'Uyğunluq sualları',written:'Yazılı suallar (balı müəllim qeyd edir)'};
+function body3(ex){
+  const top=90,bot=279,HH=8.6,pages=[];let P,y;const add=()=>{P={qs:[],heads:[]};pages.push(P);y=top};add();
+  const all=questions(ex),types=[...new Set(all.map(q=>q.type))];
+  for(const t of types){const Q=all.filter(q=>q.type===t),row=t==='open'||t==='match',six=t==='closed'&&Q.some(q=>q.opts>5),C=six?4:5,W=174/C,RH=t==='open'?66:t==='match'?33:5.8,G=row?2:1.6;
+    let i=0;const colH=n=>n*RH+Math.floor((n-1)/5)*G,need=n=>row?RH:colH(Math.min(n,5));
+    while(i<Q.length){if(y+HH+need(Q.length-i)>bot)add();
+      P.heads.push({y,t:HEAD[t]+(i?' (davamı)':'')});y+=HH;
+      const place=(q,c,yy)=>{const x=18+c*W,b=[],X=k=>x+9.2+k*5.5;
+        if(t==='open')for(let c=0;c<5;c++)SYM2.forEach((l,r)=>b.push({x:X(c),y:yy+9.4+r*5.1,l,g:c,v:l}));
+        else if(t==='match')for(let c=0;c<3;c++)[...'abcde'].forEach((l,r)=>b.push({x:X(c),y:yy+7.8+r*5.1,l,g:c,v:l}));
+        else(t==='written'?WL:[...letters(q)]).forEach((l,k)=>b.push({x:X(k),y:yy+2.9,l,g:0,v:t==='written'?String(k):l}));
+        P.qs.push({q,x,y:yy,b})};
+      if(row){while(i<Q.length&&y+RH<=bot){for(let c=0;c<C&&i<Q.length;c++)place(Q[i++],c,y);y+=RH+G}y-=G}
+      else{const n=Q.length-i;let r=Math.min(n,Math.ceil(n/(5*C))*5);while(r>5&&y+colH(r)>bot)r-=5;
+        for(let c=0;c<C&&i<Q.length;c++)for(let k=0;k<r&&i<Q.length;k++)place(Q[i++],c,y+k*RH+Math.floor(k/5)*G);y+=colH(r)}
+      y+=2.6}}
+  return pages}
+/* lay 4: yığcam başlıq, bölmələr yan-yana; sığmayanda sıxlıq pillə-pillə artır, məqsəd bir səhifədir */
+const SHORT={closed:'Qapalı',tf:'Doğru / yanlış',open:'Kodlaşdırılan açıq',match:'Uyğunluq',written:'Yazılı (bal)'},GX=18,GW=174,BOT=279;
+const DENS=[{C:5,p:5.5,off:9.2,r:2.15,rh:5.8,ov:5.1,box:6,G:1.6,HH:8.2,hb:5.8,fs:3.4,gap:3},{C:5,p:5.5,off:9.2,r:2,rh:5,ov:4.75,box:5.6,G:1.2,HH:7.2,hb:5.2,fs:3.3,gap:2.2},{C:6,p:4.6,off:7.4,r:1.85,rh:4.6,ov:4.4,box:5,G:1,HH:6.4,hb:4.8,fs:2.9,gap:1.8}];
+/* lay 5: iş nömrəsi şaquli (sütun = rəqəmin yeri, sətir = 0–9), sağ sütunun yuxarısında; az sual olanda sətirlər seyrəlir */
+const DENS5=[{C:5,p:5.5,off:9.2,r:2.15,rh:7,ov:5.5,box:6.6,G:2.4,HH:8.8,hb:6,fs:3.5,gap:4},...DENS],IDB=82;
+const isRow=t=>t==='open'||t==='match';
+function rowH(t,D){return t==='open'?D.box+1.3+2*D.r+10*D.ov+.4:t==='match'?5+2*D.r+4*D.ov+.4:D.rh}
+const colH=(t,D,n)=>isRow(t)?n*rowH(t,D)+(n-1)*2:n*D.rh+Math.floor((n-1)/5)*D.G;
+function putCat(P,t,Q,c0,w,r,y,D,cont){const W=GW/D.C;P.heads.push({x:GX+c0*W,y,w:w*W-1.4,h:D.hb,t:HEAD[t]+(cont?' (davamı)':''),s:SHORT[t]});y+=D.HH;
+  Q.forEach((q,i)=>{const c=isRow(t)?i%w:i/r|0,k=isRow(t)?i/w|0:i%r,x=GX+(c0+c)*W,yy=y+(isRow(t)?k*(rowH(t,D)+2):k*D.rh+Math.floor(k/5)*D.G),b=[],L=t==='written'?WL:[...letters(q)],six=!isRow(t)&&L.length>5,p=six?Math.min(D.p,(W-D.off-D.r-.3)/5):D.p,rr=six?Math.min(D.r,p*.43):D.r,X=j=>x+D.off+j*p,it={q,x,y:yy,b,fs:D.fs,nx:x+D.off-D.r-.6,ny:yy+D.rh/2};
+    if(t==='open'){it.box=[0,1,2,3,4].map(j=>[X(j)-p/2+.2,yy,p-.4,D.box]);it.ny=yy+D.box/2;for(let j=0;j<5;j++)SYM2.forEach((l,m)=>b.push({x:X(j),y:yy+D.box+1.3+rr+m*D.ov,l,g:j,v:l,r:rr}))}
+    else if(t==='match'){it.ny=yy+2.4;it.dg=[0,1,2].map(j=>[X(j),yy+2.4,j+1]);for(let j=0;j<3;j++)[...'abcde'].forEach((l,m)=>b.push({x:X(j),y:yy+5+rr+m*D.ov,l,g:j,v:l,r:rr}))}
+    else L.forEach((l,j)=>b.push({x:X(j),y:it.ny,l,g:0,v:t==='written'?String(j):l,r:rr}));
+    P.qs.push(it)})}
+function pack(cats,D,top,idb){ // hər növ üçün en seçilir, düzbucaqlılar sütun toruna yerləşdirilir
+  const shapes=cats.map(({t,Q})=>{const n=Q.length,o=[],seen=new Set();for(let w=1;w<=D.C;w++)for(const five of isRow(t)?[0]:[1,0]){let r=Math.ceil(n/w),pen=0;if(!isRow(t)){if(five)r=Math.min(n,Math.ceil(r/5)*5);else if(r%5&&r<n)pen=4;if(Math.ceil(n/r)!==w)continue}else if(w>n)continue;
+      const k=w+'-'+r;if(seen.has(k))continue;seen.add(k);o.push({w,r,h:D.HH+colH(t,D,r)+D.gap,pen})}return o});
+  let best=null,left=60000;const N=cats.length,run=(order,k,H,pl,pen)=>{if(left--<0)return;if(k===N){const mx=Math.max(...H),s=mx+pen+6*new Set(pl.map(p=>p.y.toFixed(1))).size;if(!best||s<best.s)best={s,pl:[...pl]};return}
+    const i=order[k];for(const s of shapes[i]){let by=1e9,bc=0;for(let c=0;c+s.w<=D.C;c++){let y=top;for(let j=c;j<c+s.w;j++)y=Math.max(y,H[j]);if(y<by-.01){by=y;bc=c}}
+      if(by+s.h-D.gap>BOT||(best&&by+s.h+pen+s.pen>=best.s))continue;const H2=[...H];for(let j=bc;j<bc+s.w;j++)H2[j]=by+s.h;pl.push({i,c:bc,y:by,...s});run(order,k+1,H2,pl,pen+s.pen);pl.pop()}};
+  const base=cats.map((_,i)=>i),H0=Array(D.C).fill(top);if(idb)H0[D.C-1]=idb;run(base,0,H0,[],0);
+  if(!best){const perm=(a,r)=>{if(!a.length)return void(left=8000,run(r,0,H0,[],0));a.forEach((x,i)=>perm(a.filter((_,j)=>j!==i),[...r,x]))};perm(base,[])}
+  return best}
+const memo=new Map();
+function body4(ex){const v5=ex.lay>=5,top=ex.variants>1?66:59,all=questions(ex),types=[...new Set(all.map(q=>q.type))],cats=types.map(t=>({t,Q:all.filter(q=>q.type===t)})),key=ex.lay+'/'+top+JSON.stringify(ex.sections.map(s=>[s.type,s.count,s.opts]));
+  let plan=memo.get(key);if(plan===undefined){plan=null;for(const D of v5?DENS5:DENS){const b=pack(cats,D,top,v5?IDB:0);if(b){plan={D,pl:b.pl};break}}if(memo.size>60)memo.clear();memo.set(key,plan)}
+  if(plan){const P={qs:[],heads:[]};for(const p of plan.pl)putCat(P,cats[p.i].t,cats[p.i].Q,p.c,p.w,p.r,p.y,plan.D);
+    const W=GW/plan.D.C;plan.pl.forEach((p,i)=>{let w=p.w;while(p.c+w<plan.D.C&&!(v5&&p.c+w===plan.D.C-1&&p.y<IDB-.1)&&!plan.pl.some(o=>o!==p&&o.c<=p.c+w&&o.c+o.w>p.c+w&&o.y<p.y+p.h-.1&&o.y+o.h>p.y+.1))w++;P.heads[i].w=w*W-(p.c+w===plan.D.C?0:1.4)});return[P]}
+  const D=DENS[2],pages=[];let P,y;const add=()=>{P={qs:[],heads:[]};pages.push(P);y=v5?IDB:top};add(); // bir səhifəyə heç cür sığmır
+  for(const{t,Q}of cats){let i=0;while(i<Q.length){const n=Q.length-i,room=BOT-y-D.HH;let r=isRow(t)?Math.ceil(n/D.C):Math.min(n,Math.ceil(n/D.C/5)*5);while(r>1&&colH(t,D,r)>room)r--;if(colH(t,D,r)>room||(!isRow(t)&&r<Math.min(n,5)&&y>IDB)){add();continue}
+      const m=Math.min(n,r*D.C);putCat(P,t,Q.slice(i,i+m),0,D.C,r,y,D,i>0);P.heads[P.heads.length-1].w=GW;i+=m;y+=D.HH+colH(t,D,r)+D.gap}}
+  return pages}
+function layout(ex){
+  const pages=[],ptr={},top=90,bot=279,W=43.5;
+  const add=()=>pages.push({qs:[],y:[top,top,top,top],last:[]});if(ex.lay>=3)pages.push(...(ex.lay===3?body3:body4)(ex));else add();
+  const put=(t,h)=>{const s=ptr[t]||(ptr[t]={p:0,c:0});
+    for(let p=s.p;;p++){if(p>=pages.length)add();for(let c=p===s.p?s.c:0;c<4;c++){const P=pages[p],g=P.last[c]&&P.last[c]!==t?3:0;
+      if(P.y[c]+g+h<=bot){s.p=p;s.c=c;const y=P.y[c]+g;P.y[c]=y+h;P.last[c]=t;return{P,c,x:18+c*W,y}}}}};
+  for(const q of ex.lay>=3?[]:questions(ex)){const b=[];let o;
+    if(q.type==='closed'||q.type==='tf'){o=put('closed',5.7+(q.n%5?0:1.4));const L=letters(q),p=L.length>5?5.7:6.6;[...L].forEach((l,i)=>b.push({x:o.x+10.5+i*p,y:o.y+2.9,l,g:0,v:l}));o.h=5.7}
+    else if(q.type==='open'){const Y=symOf(ex);o=put('open',10.8+Y.length*5.1);o.h=8.8+Y.length*5.1;for(let c=0;c<5;c++)Y.forEach((l,r)=>b.push({x:o.x+10.5+c*6.4,y:o.y+11+r*5.1,l,g:c,v:l}))}
+    else if(q.type==='match'){o=put('match',20);o.h=18;for(let r=0;r<3;r++)[...'abcde'].forEach((l,i)=>b.push({x:o.x+13+i*6,y:o.y+2.9+r*5.6,l,g:r,v:l}))}
+    else{o=put('written',7.6);o.h=6;WL.forEach((l,i)=>b.push({x:o.x+10.5+i*6.6,y:o.y+3,l,g:0,v:String(i)}))}
+    o.P.qs.push({q,x:o.x,y:o.y,h:o.h,b})}
+  const id=[];for(let c=0;c<4;c++)for(let r=0;r<10;r++)id.push({x:158+c*7,y:36.5+r*5.1,l:String(r),g:c,v:String(r)});
+  const vr=ex.variants>1?[...'ABCD'.slice(0,ex.variants)].map((l,i)=>({x:44+i*8,y:63,l,g:0,v:l})):[];
+  if(ex.lay>=4){id.length=0;for(let c=0;c<4;c++)for(let r=0;r<10;r++)id.push({...(ex.lay>=5?{x:167+c*6.4,y:31.8+r*5}:{x:131+r*6,y:26+c*6.2}),l:String(r),g:c,v:String(r)});vr.forEach(b=>b.y=54)}
+  return{pages,id,vr}}
+function stripBits(code,page){const b=[];for(let i=11;i>=0;i--)b.push(code>>i&1);b.push(page>>1&1,page&1);let c=0x2b;for(let i=0;i<14;i++)c=(c*2^(b[i]?0x35:0)^(c&32?0x43:0))&63;for(let i=5;i>=0;i--)b.push(c>>i&1);return[1,...b,1]}
+function readStrip(bits){let code=0;for(let i=1;i<=12;i++)code=code*2+bits[i];const page=bits[13]*2+bits[14];return stripBits(code,page).every((v,i)=>v===bits[i])?{code,page}:null}
+const stripX=i=>42+i*6;
+/* marks: {sid, variant, ans} doldurulmuş vərəq üçün */
+function drawSheet(ctx,S,ex,p,marks){
+  const L=layout(ex),P=L.pages[p]||L.pages[0],T=(t,x,y,s,a,w,c)=>{ctx.font=`${w||400} ${s*S}px Arial,"Liberation Sans",sans-serif`;ctx.textAlign=a||'left';ctx.fillStyle=c||'#111';ctx.fillText(t,x*S,y*S)};
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,210*S,297*S);ctx.fillStyle='#000';ctx.textBaseline='middle';
+  const sq=(x,y,a)=>ctx.fillRect((x-a/2)*S,(y-a/2)*S,a*S,a*S);
+  for(const[x,y]of[[12,12],[198,12],[198,285],[12,285]])sq(x,y,7);
+  for(const y of ANCH){sq(12,y,4);sq(198,y,4)}
+  stripBits(ex.code,p).forEach((v,i)=>{if(v)ctx.fillRect((stripX(i)-2.3)*S,10*S,4.6*S,4*S)});
+  let nm=ex.name;ctx.font=`700 ${5*S}px Arial`;while(nm.length>4&&ctx.measureText(nm).width>(ex.lay===4?98:128)*S)nm=nm.slice(0,-2);T(nm===ex.name?nm:nm+'…',18,22.5,5,'left',700);
+  T([ex.date,ex.group,L.pages.length>1?`Səhifə ${p+1}/${L.pages.length}`:''].filter(Boolean).join('   '),18,29,3.3);
+  ctx.strokeStyle='#333';ctx.lineWidth=.25*S;const ln=(x1,y1,x2,y2)=>{ctx.beginPath();ctx.moveTo(x1*S,y1*S);ctx.lineTo(x2*S,y2*S);ctx.stroke()};
+  const n4=ex.lay>=4,n5=ex.lay>=5,idv=marks&&marks.sid||'';
+  if(n4){[['Ad, soyad',37],['Qrup / sinif',45]].forEach(([t,y])=>{T(t,18,y,3.3);ln(39,y+2,n5?150:112,y+2)});if(marks&&marks.name){let s=marks.name;ctx.font=`700 ${4*S}px Arial`;while(ctx.measureText(s).width>(n5?106:70)*S)s=s.slice(0,-1);T(s,41,36.6,4,'left',700)}if(marks&&marks.group)T(marks.group,41,44.6,4);
+    if(n5){T('İş nömrəsi',176.6,19.9,3.3,'center',700);for(let c=0;c<4;c++){ctx.strokeRect((164.1+c*6.4)*S,22.4*S,5.8*S,5.8*S);if(idv[c])T(idv[c],167+c*6.4,25.5,4,'center',700)}}
+    else{T('İş nömrəsi',119,20.6,3.3,'left',700);for(let c=0;c<4;c++){ctx.strokeRect(119.5*S,(23.3+c*6.2)*S,6.4*S,5.4*S);if(idv[c])T(idv[c],122.7,26.1+c*6.2,4,'center',700)}}
+    if(L.vr.length)T('Variant',18,54,3.3,'left',700);T('Dairəni tünd qələmlə tam doldurun, qapalı sualda bir cavab seçin. Qara kvadratları cızmayın.',18,L.vr.length?61:54,3)}
+  else{  [['Ad, soyad',40],['Qrup / sinif',49]].forEach(([t,y])=>{T(t,18,y,3.3);ln(40,y+2,140,y+2)});
+  if(marks&&marks.name)T(marks.name,42,39.6,4,'left',700);if(marks&&marks.group)T(marks.group,42,48.6,4);
+  T('İş nömrəsi',168.5,24.5,3.3,'center',700);
+  for(let c=0;c<4;c++){ctx.strokeRect((155+c*7)*S,27*S,6*S,6*S);if(idv[c])T(idv[c],158+c*7,30.2,4,'center',700)}
+  if(L.vr.length)T('Variant',18,63,3.3,'left',700);
+  T('Dairəni tünd qələmlə tam doldurun, qapalı sualda bir cavab seçin.',18,75,3);T('Künclərdəki qara kvadratları örtməyin və cızmayın.',18,80,3);}
+  const bub=(b,on)=>{ctx.beginPath();ctx.arc(b.x*S,b.y*S,(b.r||2.15)*S,0,7);ctx.strokeStyle='#444';ctx.lineWidth=.2*S;ctx.stroke();T(b.l,b.x,b.y+.15,b.l==='-'||b.l===','?4:2.6*(b.r||2.15)/2.15,'center',b.l==='-'||b.l===','?700:400,'#8a8a8a');
+    if(on){ctx.beginPath();ctx.arc(b.x*S,b.y*S,((b.r||2.15)-.2)*S,0,7);ctx.fillStyle='rgba(38,38,46,.86)';ctx.fill()}};
+  L.id.forEach(b=>bub(b,idv[b.g]===b.v));L.vr.forEach(b=>bub(b,marks&&marks.variant===b.v));if(!n4)ln(18,86.5,192,86.5);
+  const n3=ex.lay>=3;for(const d of P.heads||[]){if(n4){ctx.fillStyle='#e4e4e4';ctx.fillRect(d.x*S,d.y*S,d.w*S,d.h*S);let t=d.t,f=3.5;ctx.font=`700 ${f*S}px Arial`;if(ctx.measureText(t).width>(d.w-3)*S)t=d.s;while(f>2.4&&ctx.measureText(t).width>(d.w-2.4)*S){f-=.1;ctx.font=`700 ${f*S}px Arial`}T(t,d.x+1.5,d.y+d.h/2+.1,f,'left',700);continue}ctx.fillStyle='#e4e4e4';ctx.fillRect(18*S,d.y*S,174*S,5.8*S);T(d.t,20,d.y+3,3.6,'left',700)}
+  for(const it of P.qs){const q=it.q,a=marks&&marks.ans&&marks.ans[q.n]||'',pa=q.type==='match'?a.split('|'):null;
+    if(n4){T(q.n+'.',it.nx,it.ny+.1,it.fs,'right',700);for(const x of it.box||[])ctx.strokeRect(x[0]*S,x[1]*S,x[2]*S,x[3]*S);for(const d of it.dg||[])T(String(d[2]),d[0],d[1]+.1,it.fs,'center',700)}
+    else{T(q.n+'.',it.x+(n3?6.4:6.8),it.y+3.05,3.4,'right',700);
+    if(q.type==='open'){for(let c=0;c<5;c++)n3?ctx.strokeRect((it.x+6.7+c*5.5)*S,(it.y+.2)*S,5*S,6*S):ctx.strokeRect((it.x+7.6+c*6.4)*S,(it.y+.4)*S,5.8*S,6.4*S)}
+    if(q.type==='match')for(let r=0;r<3;r++)n3?T(String(r+1),it.x+9.2+r*5.5,it.y+3.05,3.4,'center',700):T(String(r+1),it.x+9,it.y+3+r*5.6,3,'center');}
+    for(const b of it.b)bub(b,q.type==='open'?a[b.g]===b.v:pa?(pa[b.g]||'').includes(b.v):a.includes(b.v))}
+}
+function homog(s,d){const A=[];for(let i=0;i<4;i++){const[x,y]=s[i],[u,v]=d[i];A.push([x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-v*x,-v*y,v])}
+  for(let i=0;i<8;i++){let m=i;for(let r=i+1;r<8;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];if(Math.abs(A[i][i])<1e-12)return null;for(let r=0;r<8;r++)if(r!==i){const f=A[r][i]/A[i][i];for(let c=i;c<9;c++)A[r][c]-=f*A[i][c]}}
+  return A.map((r,i)=>r[8]/r[i])}
+const ap=(h,x,y)=>{const w=h[6]*x+h[7]*y+1;return[(h[0]*x+h[1]*y+h[2])/w,(h[3]*x+h[4]*y+h[5])/w]};
+function toGray(d,n){const g=new Uint8Array(n);for(let i=0,j=0;i<n;i++,j+=4)g[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;return g}
+function blobs(g,w,h){ // adaptiv hədd + bağlı sahələr
+  const I=new Float64Array((w+1)*(h+1));for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=g[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+s}}
+  const R=Math.round(Math.max(w,h)/14),m=new Uint8Array(w*h);
+  for(let y=0;y<h;y++){const y0=Math.max(0,y-R),y1=Math.min(h,y+R+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-R),x1=Math.min(w,x+R+1);
+    const a=(I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0])/((y1-y0)*(x1-x0));if(g[y*w+x]<a*.72)m[y*w+x]=1}}
+  const st=new Int32Array(w*h),out=[],mn=(w*.008)**2,mx=(Math.max(w,h)*.07)**2;
+  for(let i=0;i<w*h;i++)if(m[i]===1){let sp=0,n=0,sx=0,sy=0,xx=0,yy=0,xy=0;st[sp++]=i;m[i]=2;
+    while(sp){const k=st[--sp],x=k%w,y=(k-x)/w;n++;sx+=x;sy+=y;xx+=x*x;yy+=y*y;xy+=x*y;
+      if(x&&m[k-1]===1){m[k-1]=2;st[sp++]=k-1}if(x<w-1&&m[k+1]===1){m[k+1]=2;st[sp++]=k+1}if(y&&m[k-w]===1){m[k-w]=2;st[sp++]=k-w}if(y<h-1&&m[k+w]===1){m[k+w]=2;st[sp++]=k+w}}
+    if(n<mn||n>mx)continue;const cx=sx/n,cy=sy/n,a=xx/n-cx*cx+1/12,b=yy/n-cy*cy+1/12,c=xy/n-cx*cy,det=a*b-c*c;if(det<=0)continue;
+    const sol=n/(12*Math.sqrt(det)),tr=a+b,e=Math.sqrt(Math.max(0,tr*tr/4-det)),el=(tr/2+e)/(tr/2-e);if(sol>.86&&el<4)out.push({x:cx,y:cy,n})}
+  return out.sort((a,b)=>b.n-a.n).slice(0,16)}
+const DST=[[12,12],[198,12],[198,285],[12,285]];
+function findSheet(g,w,h){const B=blobs(g,w,h),at=(x,y)=>{x=Math.round(x);y=Math.round(y);return x<0||y<0||x>=w||y>=h?-1:g[y*w+x]};
+  let ok4=false;const N=B.length;
+  for(let a=0;a<N;a++)for(let b=a+1;b<N;b++)for(let c=b+1;c<N;c++)for(let d=c+1;d<N;d++){
+    if(B[a].n>B[d].n*4.5)break;const Q=[B[a],B[b],B[c],B[d]],cx=(Q[0].x+Q[1].x+Q[2].x+Q[3].x)/4,cy=(Q[0].y+Q[1].y+Q[2].y+Q[3].y)/4;
+    Q.sort((p,q)=>Math.atan2(p.y-cy,p.x-cx)-Math.atan2(q.y-cy,q.x-cx));let ar=0,cv=true;const L=[];
+    for(let i=0;i<4;i++){const p=Q[i],q=Q[(i+1)%4],r=Q[(i+2)%4];ar+=p.x*q.y-q.x*p.y;if((q.x-p.x)*(r.y-q.y)-(q.y-p.y)*(r.x-q.x)<=0)cv=false;L.push(Math.hypot(q.x-p.x,q.y-p.y))}
+    ar/=2;if(!cv||ar<w*h*.08)continue;const r1=L[0]/L[2],r2=L[1]/L[3];if(r1<.45||r1>2.2||r2<.45||r2>2.2)continue;
+    const mk=Math.sqrt((B[a].n+B[b].n+B[c].n+B[d].n)/4),e=mk/Math.sqrt(ar)/(7/225.3);if(e<.6||e>1.5)continue;ok4=true;
+    for(let r=0;r<4;r++){const pts=[0,1,2,3].map(i=>[Q[(i+r)%4].x,Q[(i+r)%4].y]),H=homog(DST,pts);if(!H)continue;
+      const bits=[];let good=true;for(let i=0;i<22&&good;i++){const X=stripX(i);let v=0;for(const dx of[-1,0,1])for(const dy of[-.7,0,.7]){const t=at(...ap(H,X+dx,12+dy));if(t<0)good=false;v+=t}
+        v/=9;const u=(at(...ap(H,X,7.2))+at(...ap(H,X,16.8)))/2,q=v/Math.max(1,u);if(q>.62&&q<.72)good=false;bits.push(q<.67?1:0)}
+      const s=good&&readStrip(bits);if(s)return{...s,pts}}}
+  return{err:ok4?'Vərəqin kodu oxunmadı, bir az yaxınlaşdırın':'Dörd künc nişanı görünməlidir'}}
+const RS=6; // düzəldilmiş şəkil: 6 piksel/mm
+function rectify(g,w,h,pts){const H=homog(DST,pts),W=210*RS,Hh=297*RS,o=new Uint8Array(W*Hh);
+  for(let y=0;y<Hh;y++){const my=(y+.5)/RS;for(let x=0;x<W;x++){const mx=(x+.5)/RS,k=H[6]*mx+H[7]*my+1,u=(H[0]*mx+H[1]*my+H[2])/k,v=(H[3]*mx+H[4]*my+H[5])/k,a=u|0,b=v|0;
+    if(u<0||v<0||a>=w-1||b>=h-1){o[y*W+x]=255;continue}const fx=u-a,fy=v-b,i=b*w+a;o[y*W+x]=(g[i]*(1-fx)+g[i+1]*fx)*(1-fy)+(g[i+w]*(1-fx)+g[i+w+1]*fx)*fy}}
+  return o}
+function warpField(o){const W=210*RS,H=297*RS;const side=x0=>{const r=[[12,0,0]];for(const y0 of ANCH){ // yan nişanlar kağızın əyilməsini düzəldir
+      const R=7*RS,cx=x0*RS,cy=y0*RS;let mn=255,mx=0;const xa=Math.max(0,cx-R|0),xb=Math.min(W,cx+(x0<100?4.4*RS:R)|0),xa2=x0<100?xa:Math.max(0,cx-4.4*RS|0);
+      for(let y=cy-R|0;y<cy+R;y++)for(let x=xa2;x<xb;x++){const v=o[y*W+x];if(v<mn)mn=v;if(v>mx)mx=v}
+      const t=mn+(mx-mn)*.42;let n=0,sx=0,sy=0;for(let y=cy-R|0;y<cy+R;y++)for(let x=xa2;x<xb;x++)if(o[y*W+x]<t){n++;sx+=x+.5;sy+=y+.5}
+      const f=n/(16*RS*RS);if(mx-mn>50&&f>.6&&f<1.5)r.push([y0,sx/n/RS-x0,sy/n/RS-y0])}
+    r.push([285,0,0]);return r};
+  const l=side(12),r=side(198),at=(s,y)=>{let i=0;while(i<s.length-2&&y>s[i+1][0])i++;const a=s[i],b=s[i+1],t=Math.min(1,Math.max(0,(y-a[0])/(b[0]-a[0])));return[a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
+  return{n:l.length+r.length-4,f:(x,y)=>{const a=at(l,y),b=at(r,y),t=(x-12)/186;return[x+a[0]+(b[0]-a[0])*t,y+a[1]+(b[1]-a[1])*t]}}}
+function readSheet(o,ex,page){const W=210*RS,Hh=297*RS,L=layout(ex),P=L.pages[page];if(!P)return{err:'Bu səhifə imtahanda yoxdur'};
+  const F=warpField(o);if(F.n<5)return{err:'Vərəqi düz tutun, kənar nişanlar görünməlidir'};
+  const all=[],lev=b=>{const[mx,my]=F.f(b.x,b.y),cx=mx*RS,cy=my*RS,R=(b.r||2.15)*.675*RS;let s=0,n=0;for(let y=Math.ceil(cy-R);y<=cy+R;y++)for(let x=Math.ceil(cx-R);x<=cx+R;x++)if((x-cx)**2+(y-cy)**2<=R*R){s+=o[y*W+x];n++}
+    const bg=[];for(let y=cy-30|0;y<cy+30;y+=4)for(let x=cx-30|0;x<cx+30;x+=4)if(x>=0&&x<W&&y>=0&&y<Hh)bg.push(o[y*W+x]);bg.sort((a,b)=>a-b);
+    const v=1-s/n/Math.max(20,bg[bg.length*.88|0]);all.push(v);return v};
+  const ids=L.id.map(b=>({...b,f:lev(b)})),vr=L.vr.map(b=>({...b,f:lev(b)})),qs=P.qs.map(it=>({q:it.q,b:it.b.map(b=>({...b,f:lev(b)}))}));
+  const base=[...all].sort((a,b)=>a-b)[all.length>>1],thr=base+.19,low=base+.12,flags=new Set();
+  const pick=(bs,n)=>{const s=[...bs].sort((a,b)=>b.f-a.f);if(s[0].f<thr){if(s[0].f>low&&n)flags.add(n);return''}
+    const c=s.filter(b=>b.f>=thr&&b.f-base>.5*(s[0].f-base));if(n&&s.length>1&&c.length<2&&s[1].f>thr)flags.add(n);if(c.length>1&&n)flags.add(n);return c.map(b=>b.v).sort().join('')};
+  const grp=(bs,g)=>bs.filter(b=>b.g===g);let sid='';for(let c=0;c<4;c++){const v=pick(grp(ids,c));sid+=v.length===1?v:'?'}
+  const ans={};for(const{q,b}of qs){const n=q.n;if(q.type==='open'){let s='';for(let c=0;c<5;c++){const v=pick(grp(b,c),n);s+=v.length>1?'?':v}ans[n]=s}
+    else if(q.type==='match')ans[n]=[0,1,2].map(r=>grp(b,r).filter(x=>{if(x.f>low&&x.f<thr+.03)flags.add(n);return x.f>=thr}).map(x=>x.v).join('')).join('|');
+    else{ans[n]=pick(b,n);if(q.type==='written'&&ans[n].length>1)ans[n]=''}}
+  for(const n in ans)if(ans[n]==='||')ans[n]='';
+  return{sid,variant:vr.length?pick(vr):'A',ans,flags:[...flags],page}}
+const cvF=document.createElement('canvas'),cvW=document.createElement('canvas');
+function scanImage(src,sw,sh,resolve){ // resolve(code) -> imtahan
+  let k=Math.min(1,2400/Math.max(sw,sh));const w=cvF.width=Math.round(sw*k),h=cvF.height=Math.round(sh*k),c=cvF.getContext('2d',{willReadFrequently:true});c.drawImage(src,0,0,w,h);
+  k=Math.min(1,1150/Math.max(w,h));const ww=cvW.width=Math.round(w*k),wh=cvW.height=Math.round(h*k),c2=cvW.getContext('2d',{willReadFrequently:true});c2.drawImage(cvF,0,0,ww,wh);
+  const f=findSheet(toGray(c2.getImageData(0,0,ww,wh).data,ww*wh),ww,wh);if(f.err)return f;const quad=f.pts.map(p=>[p[0]/ww,p[1]/wh]);
+  const ex=resolve(f.code);if(!ex)return{err:'Bu vərəq siyahıdakı heç bir imtahana aid deyil',quad};
+  const o=rectify(toGray(c.getImageData(0,0,w,h).data,w*h),w,h,f.pts.map(p=>[p[0]*w/ww,p[1]*h/wh])),r=readSheet(o,ex,f.page);
+  return{...r,quad,ex,rect:o}}
+function sameOpen(a,k){return k.split(';').some(t=>{t=t.trim();if(!t)return false;const x=parseN(a),y=parseN(t);return x!=null&&y!=null?Math.abs(x-y)<1e-9:a===t.replace('.',',')})}
+function grade(ex,r){const K=ex.keys&&ex.keys[r.variant]||{},g={score:0,max:0,right:0,wrong:0,blank:0,pend:0,nokey:0,by:{}};
+  for(const q of questions(ex)){const a=r.ans[q.n]||'',k=K[q.n]||'';let s,p=0;
+    if(q.type==='written'){g.max+=q.pts;if(a==='')s='pend';else{p=q.pts*WV[+a];s=+a===4?'ok':+a===0?'bad':'part'}}
+    else if(!k.replace(/\|/g,''))s='nokey';
+    else{g.max+=q.pts;if(!a)s='blank';
+      else if(q.type==='match'){const A=a.split('|'),B=k.split('|'),n=[0,1,2].filter(i=>(A[i]||'')===(B[i]||'')).length;s=n===3?'ok':n&&ex.partial?'part':'bad';p=s==='ok'?q.pts:s==='part'?q.pts*n/3:-q.neg}
+      else{const ok=q.type==='open'?sameOpen(a,k):a.length===1&&k.includes(a);s=ok?'ok':'bad';p=ok?q.pts:-q.neg}}
+    g.by[q.n]={s,p};g.score+=p;if(s==='ok')g.right++;else if(s==='bad'||s==='part')g.wrong++;else if(s==='blank')g.blank++;else if(s==='pend')g.pend++;else g.nokey++}
+  if(ex.floor0&&g.score<0)g.score=0;g.pct=g.max?Math.max(0,g.score/g.max*100):0;return g}
+/* ===== Fayllar: PDF və XLSX, kitabxanasız ===== */
+const enc=new TextEncoder();
+async function makePDF(n,draw){const S=8,c=document.createElement('canvas');c.width=210*S;c.height=297*S;const x=c.getContext('2d'),parts=[],off=[];let len=0;const w=d=>{d=typeof d==='string'?enc.encode(d):d;parts.push(d);len+=d.length},obj=(i,s)=>{off[i]=len;w(i+' 0 obj\n'+s)};
+  w('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>\nendobj\n');obj(2,`<</Type/Pages/Count ${n}/Kids[${Array.from({length:n},(_,i)=>3+i*3+' 0 R').join(' ')}]>>\nendobj\n`);
+  for(let i=0;i<n;i++){draw(x,S,i);const j=new Uint8Array(await(await new Promise(r=>c.toBlob(r,'image/jpeg',.82))).arrayBuffer()),a=3+i*3,s='q 595.276 0 0 841.89 0 0 cm /I Do Q';
+    obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.276 841.89]/Resources<</XObject<</I ${a+1} 0 R>>>>/Contents ${a+2} 0 R>>\nendobj\n`);
+    obj(a+1,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`);w(j);w('\nendstream\nendobj\n');obj(a+2,`<</Length ${s.length}>>\nstream\n${s}\nendstream\nendobj\n`)}
+  const xr=len,N=3+n*3;w(`xref\n0 ${N}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?n>>>1^0xedb88320:n>>>1;return n>>>0});
+function zip(files){const out=[],cen=[];let off=0;const H=(sig,arr)=>{const b=new DataView(new ArrayBuffer(4+arr.reduce((s,a)=>s+a[0],0)));b.setUint32(0,sig,true);let p=4;for(const[n,v]of arr){n===2?b.setUint16(p,v,true):b.setUint32(p,v,true);p+=n}return new Uint8Array(b.buffer)};
+  for(const[n,s]of files){const N=enc.encode(n),d=enc.encode(s);let c=~0;for(const b of d)c=CRC[(c^b)&255]^c>>>8;c=~c>>>0;const m=[[2,20],[2,2048],[2,0],[2,0],[2,33],[4,c],[4,d.length],[4,d.length],[2,N.length],[2,0]],h=H(0x04034b50,m);out.push(h,N,d);cen.push(H(0x02014b50,[[2,20],...m,[2,0],[2,0],[2,0],[4,0],[4,off]]),N);off+=h.length+N.length+d.length}
+  const cl=cen.reduce((s,a)=>s+a.length,0);return new Blob([...out,...cen,H(0x06054b50,[[2,0],[2,0],[2,files.length],[2,files.length],[4,cl],[4,off],[2,0]])])}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function makeXLSX(sheets){const cn=i=>{let s='';for(i++;i;i=(i-1)/26|0)s=String.fromCharCode(65+(i-1)%26)+s;return s},X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',M='http://schemas.openxmlformats.org/spreadsheetml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/',T='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  return zip([['[Content_Types].xml',`${X}<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${T}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${T}styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${T}worksheet+xml"/>`).join('')}</Types>`],
+  ['_rels/.rels',`${X}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+  ['xl/workbook.xml',`${X}<workbook xmlns="${M}" xmlns:r="${R}"><sheets>${sheets.map((s,i)=>`<sheet name="${esc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+  ['xl/_rels/workbook.xml.rels',`${X}<Relationships xmlns="${P}relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rIdS" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+  ['xl/styles.xml',`${X}<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFBDFE7"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`],
+  ...sheets.map((s,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',`${X}<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${s.rows[0].map((_,c)=>`<col min="${c+1}" max="${c+1}" width="${s.w&&s.w[c]||9}" customWidth="1"/>`).join('')}</cols><sheetData>${s.rows.map((r,y)=>`<row r="${y+1}">${r.map((v,x)=>{const a=`r="${cn(x)}${y+1}"${y?'':' s="1"'}`;return typeof v==='number'?`<c ${a}><v>${v}</v></c>`:`<c ${a} t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`}).join('')}</row>`).join('')}</sheetData></worksheet>`])])}
+/* ===== Yaddaş: brauzer (IndexedDB) və ya hesab bazası ===== */
+const S={exams:[],students:[],results:[]},COL=['exams','students','results'],$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+let idb=null,cloud=null,dl=null,pending=0,chain=Promise.resolve();const inClaude=!!(window.claude&&window.claude.use);
+const openIDB=()=>new Promise(r=>{try{const q=indexedDB.open('cavabskan',1);q.onupgradeneeded=()=>[...COL,'img'].forEach(c=>q.result.createObjectStore(c));q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
+const tx=(c,m,f)=>new Promise(r=>{if(!idb)return r(null);try{const t=idb.transaction(c,m),q=f(t.objectStore(c));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>r(false)}catch{r(false)}});
+const clone=o=>JSON.parse(JSON.stringify(o));
+function put(c,o){const i=S[c].findIndex(x=>x.id===o.id);i<0?S[c].push(o):S[c][i]=o;const d=clone(o);pending++;
+  chain=chain.then(async()=>{let ok;if(cloud){await cloud.doc(c+'/'+d.id).set(d);ok=true}else ok=await tx(c,'readwrite',s=>s.put(d,d.id));if(ok===false||ok===null)throw 0}).catch(()=>toast('Yaddaşa yazılmadı. Ehtiyat bölməsindən surət çıxarın.')).finally(()=>pending--)}
+function drop(c,id){S[c]=S[c].filter(x=>x.id!==id);pending++;chain=chain.then(()=>cloud?cloud.doc(c+'/'+id).delete():tx(c,'readwrite',s=>s.delete(id))).catch(()=>toast('Silinmədi, yenidən cəhd edin.')).finally(()=>pending--);if(c==='results')for(let p=0;p<4;p++)tx('img','readwrite',s=>s.delete(id+'-'+p))}
+async function boot(){idb=await openIDB();
+  if(inClaude){window.claude.use('downloads').then(d=>dl=d).catch(()=>{});
+    try{cloud=await Promise.race([window.claude.use('db'),new Promise(r=>setTimeout(()=>r(null),12000))]);
+      if(cloud){const sn=await Promise.all(COL.map(c=>cloud.collection(c).get()));COL.forEach((c,i)=>S[c]=sn[i].docs.map(d=>clone(d.data())));
+        COL.forEach(c=>cloud.collection(c).onSnapshot(s=>{if(pending||(s.metadata&&s.metadata.fromCache))return;const n=s.docs.map(d=>clone(d.data()));if(JSON.stringify(n.map(x=>x.id+JSON.stringify(x)).sort())===JSON.stringify(S[c].map(x=>x.id+JSON.stringify(x)).sort()))return;S[c]=n;if(!$('#dlg').open&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!cam.on)render()},()=>{}))}
+    }catch{cloud=null;toast('Hesab yaddaşı açılmadı, məlumatlar bu brauzerdə qalacaq.')}}
+  if(!cloud&&idb)for(const c of COL)S[c]=await tx(c,'readonly',s=>s.getAll())||[];
+  for(const e of S.exams)if(e.lay!==5&&!e.printed&&!results(e).length)put('exams',{...clone(e),lay:5});
+  addEventListener('hashchange',render);render()}
+/* ===== Köməkçilər ===== */
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),fmt=(x,d=2)=>String(+(+x).toFixed(d)).replace('.',','),today=()=>{const d=new Date();return[d.getDate(),d.getMonth()+1].map(x=>String(x).padStart(2,'0')).join('.')+'.'+d.getFullYear()};
+const coll=new Intl.Collator('az'),GROUPS=['Abituriyent','Buraxılış','Təkmilləşdirmə','MİQ','Sertifikasiya','Olimpiada'];
+const showP=x=>typeof x==='string'?esc(x.replace(/\./g,',')):fmt(x||0,6);
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3800)}
+const exam=id=>S.exams.find(e=>e.id===id),results=e=>S.results.filter(r=>r.exam===e.id),nameOf=r=>{const s=S.students.find(s=>s.sid===r.sid);return s?s.name:r.name||'Nömrə '+r.sid};
+const newCode=()=>{let c;do c=1+Math.floor(Math.random()*4095);while(S.exams.some(e=>e.code===c));return c};
+const keyless=e=>questions(e).filter(q=>q.type!=='written'&&!((e.keys.A||{})[q.n]||'').replace(/\|/g,'')).length;
+const safe=s=>(s||'fayl').replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,60)||'fayl';
+async function save(name,blob){if(inClaude){if(!dl)return toast('Bu pəncərədə fayl saxlamaq olmur. Səhifəni brauzerdə açın.');try{await dl.save({filename:name,data:blob});toast('Fayl hazırdır')}catch(e){if(e&&e.code!=='declined')toast('Fayl saxlanmadı. Səhifəni brauzerdə və ya kompüterdə açın.')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Fayl endirilir')}
+function ask(t,yes,f){dlg(`<h2>${esc(t)}</h2><div class="row" style="margin-top:20px"><button class="pri" id="y">${esc(yes)}</button><button class="txt" data-a="close">Ləğv et</button></div>`);$('#y').onclick=()=>{closeD();f()}}
+function dlg(h){const d=$('#dlg');d.innerHTML=h;if(!d.open)d.showModal()}const closeD=()=>$('#dlg').close();
+const opt=(v,t,c)=>`<option value="${esc(v)}"${String(v)===String(c)?' selected':''}>${esc(t)}</option>`;
+/* ===== Marşrut ===== */
+const TAB=[['vereq','Vərəq'],['acar','Açar'],['skan','Skan'],['netice','Nəticələr'],['analiz','Analiz']];let cur=null,tab='';
+function render(){cam.stop();const h=location.hash.slice(1),m=/^e-([a-z0-9]+)-(\w+)$/.exec(h),X=$('#exh'),A=$('#app');cur=m&&exam(m[1]);tab=cur?m[2]:h;
+  $$('nav a').forEach(a=>{const on=a.hash.slice(1)===(cur?'imtahanlar':h||'imtahanlar');on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  X.hidden=!cur;if(cur)X.innerHTML=`<div class="in"><h1 id="xt">${esc(cur.name)}</h1><p class="mut" id="xs"></p><div class="tabs">${TAB.map(([k,t])=>`<a href="#e-${cur.id}-${k}"${k===tab?' aria-current="page"':''}>${t}</a>`).join('')}</div></div>`;
+  if(cur)sub();
+  A.innerHTML=cur?({vereq:vSheet,acar:vKey,skan:vScan,netice:vRes,analiz:vAna}[tab]||vSheet)(cur):h==='mudavimler'?vStud():h==='ehtiyat'?vBack():vHome();paint()}
+function sub(){const Q=questions(cur);$('#xs').textContent=[Q.length+' sual','cəmi '+fmt(Q.reduce((s,q)=>s+q.pts,0))+' bal',results(cur).length+' nəticə',cur.group,cur.date].filter(Boolean).join(', ')}
+function paint(){$$('canvas[data-s]').forEach(c=>{const e=c.dataset.s==='demo'?demoExam():exam(c.dataset.s);if(!e)return;const k=+c.dataset.k||2;c.width=210*k;c.height=297*k;drawSheet(c.getContext('2d'),k,e,+c.dataset.p||0,c.dataset.s==='demo'?{sid:'0012',variant:'A',ans:fake(e,.8)}:null)})}
+const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
+/* ===== Ekranlar ===== */
+const sheetC=(id,p=0,k=2,c='sheet')=>`<canvas class="${c}" data-s="${id}" data-p="${p}" data-k="${k}" role="img" aria-label="Cavab vərəqi, səhifə ${p+1}"></canvas>`;
+function vHome(){if(!S.exams.length)return`<section class="empty"><div><h1>Cavab vərəqlərini telefonla yoxlayın</h1><p>İmtahan qurun, vərəqləri çap edin, doğru cavabları qeyd edin. Kamera dairələri oxuyur, bal dərhal hesablanır.</p><div class="row"><button class="pri" data-a="new">Yeni imtahan</button><button data-a="demo">Nümunə ilə bax</button></div></div>${sheetC('demo',0,3,'')}</section>`;
+  return`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h1>İmtahanlar</h1><button class="pri" data-a="new">Yeni imtahan</button></div><div class="exams">${[...S.exams].sort((a,b)=>b.at-a.at).map(e=>{const R=results(e),k=keyless(e),av=R.length&&R.reduce((s,r)=>s+grade(e,r).pct,0)/R.length;return`<a href="#e-${e.id}-${R.length?'netice':'vereq'}">${sheetC(e.id,0,1,'')}<div><h3>${esc(e.name)}</h3><p class="mut sm">${esc([questions(e).length+' sual',e.group,e.date].filter(Boolean).join(', '))}</p><p class="sm">${R.length?`<b>${R.length}</b> nəticə, orta ${fmt(av,0)}%`:k?`<span class="warn">Açar doldurulmayıb</span>`:'Skan üçün hazırdır'}</p></div></a>`}).join('')}</div>`}
+const PRE=[['25 qapalı','closed:25'],['50 qapalı','closed:50'],['100 qapalı','closed:100'],['13 qapalı, 5 açıq, 7 yazılı','closed:13,open:5,written:7'],['22 qapalı, 5 açıq, 3 uyğunluq','closed:22,open:5,match:3']];
+const sections=s=>s.split(',').map(x=>{const[t,n]=x.split(':');return{id:uid(),type:t,count:+n,opts:5,pts:1,neg:0}});
+function dNew(){dlg(`<form id="nf" class="stackv"><h2>Yeni imtahan</h2><label>Adı<input id="n-name" required maxlength="80" placeholder="Məsələn, Törəmə, sınaq 3"></label><div class="g2"><label>Kateqoriya<select id="n-group">${opt('','Seçilməyib')}${GROUPS.map(g=>opt(g,g)).join('')}</select></label><label>Tarix<input id="n-date" value="${today()}"></label></div><label>Quruluş<select id="n-pre">${PRE.map((p,i)=>opt(i,p[0],0)).join('')}</select></label><p class="mut sm">Sualların sayını, növünü və balını növbəti ekranda dəyişə bilərsiniz.</p><div class="row"><button class="pri">Yarat</button><button type="button" class="txt" data-a="close">Ləğv et</button></div></form>`);
+  $('#nf').onsubmit=ev=>{ev.preventDefault();const e={id:uid(),at:Date.now(),name:$('#n-name').value.trim()||'Adsız imtahan',group:$('#n-group').value,date:$('#n-date').value.trim(),code:newCode(),sections:sections(PRE[$('#n-pre').value][1]),variants:1,partial:true,floor0:false,keys:{A:{}},pts:{},printed:false,lay:5};put('exams',e);closeD();go(`e-${e.id}-vereq`)}}
+function vSheet(e){const L=layout(e),lock=results(e).length>0,dis=lock?' disabled':'';
+  return`<div class="two"><div class="stackv"><div class="g2"><label>İmtahanın adı<input id="x-name" data-c="name" value="${esc(e.name)}" maxlength="80"></label><label>Kateqoriya<select id="x-group" data-c="group">${opt('','Seçilməyib',e.group)}${GROUPS.map(g=>opt(g,g,e.group)).join('')}</select></label><label>Tarix<input id="x-date" data-c="date" value="${esc(e.date)}"></label><label>Variant sayı<select id="x-var" data-c="variants"${dis}>${[1,2,3,4].map(v=>opt(v,v,e.variants)).join('')}</select></label></div>
+  <section><h2>Suallar</h2><p class="mut sm" style="margin-top:6px">Balı onluq və ya adi kəsrlə yazmaq olar: 3,448276 və ya 100/29.</p>${lock?'<p class="note" style="margin-top:10px">Nəticələr olduğu üçün sual sayı və növü bağlıdır. Balları dəyişmək olar. Başqa quruluş üçün imtahanın surətini çıxarın.</p>':''}${e.sections.map((s,i)=>`<div class="sec"><label>Növ<select id="s${i}-t" data-c="s.type" data-i="${i}"${dis}>${Object.entries(TYPES).map(([k,t])=>opt(k,t,s.type)).join('')}</select></label><label>Say<input id="s${i}-c" type="number" inputmode="numeric" min="1" max="200" data-c="s.count" data-i="${i}" value="${s.count}"${dis}></label><label>Variant<select id="s${i}-o" data-c="s.opts" data-i="${i}"${lock||s.type!=='closed'?' disabled':''}>${s.type==='closed'?[2,3,4,5,6].map(v=>opt(v,'A–'+'ABCDEF'[v-1],s.opts)).join(''):opt('','–')}</select></label><label>Bal<input id="s${i}-p" data-c="s.pts" data-i="${i}" autocomplete="off" value="${showP(s.pts)}"></label><label>Cərimə<input id="s${i}-n" data-c="s.neg" data-i="${i}" autocomplete="off" value="${showP(s.neg)}"${s.type==='written'?' disabled':''}></label><button class="dan" data-a="secdel" data-i="${i}" aria-label="Bölməni sil"${lock||e.sections.length<2?' disabled':''}>×</button></div>`).join('')}
+  ${lock?'':'<button style="margin-top:14px" data-a="secadd">Sual növü əlavə et</button>'}</section>
+  <div><label class="ck"><input type="checkbox" id="x-part" data-c="partial"${e.partial?' checked':''}>Uyğunluq sualında hər düz sütuna hissəvi bal</label><label class="ck"><input type="checkbox" id="x-fl" data-c="floor0"${e.floor0?' checked':''}>Yekun bal sıfırdan aşağı düşməsin</label></div>
+  <div class="row"><button data-a="dup">Surətini çıxar</button><button class="dan" data-a="exdel">İmtahanı sil</button></div></div>
+  <div><div class="row" style="margin-bottom:14px"><button class="pri" data-a="pdf">Boş vərəq (PDF)</button><button data-a="pdfall">Adlarla çap (PDF)</button></div><p class="mut sm" style="margin-bottom:12px">A4 kağıza 100% ölçüdə çap edin.${e.sections.some(s=>s.type==='written')?' Yazılı sualda balı müəllim skandan əvvəl vərəqdə qeyd edir.':''}</p>${e.lay!==5?'<div class="note" style="margin-bottom:12px"><p>Bu imtahanın vərəqi köhnə düzülüşlə çap olunub. Skan olunacaq köhnə vərəq qalmayıbsa, yeni formaya keçirin.</p><button style="margin-top:10px" data-a="newlay">Yeni formaya keçir</button></div>':''}<div id="pv">${L.pages.map((_,i)=>sheetC(e.id,i,4)).join('')}</div></div></div>`}
+let kv='A';
+function vKey(e){if(!e.keys[kv]&&kv>'ABCD'[e.variants-1])kv='A';if(kv>'ABCD'[e.variants-1])kv='A';const K=e.keys[kv]||{};
+  return`<div class="row" style="justify-content:space-between;margin-bottom:14px"><div><h2>Doğru cavablar</h2><p class="mut sm">Bir neçə hərf seçsəniz, hər biri doğru sayılır. Sağdakı sahə həmin sualın balıdır.</p></div><div class="row">${e.variants>1?`<select id="k-var" data-c="kv" aria-label="Variant" style="width:auto">${[...'ABCD'.slice(0,e.variants)].map(v=>opt(v,'Variant '+v,kv)).join('')}</select>`:''}<button data-a="keyscan">Açarı vərəqdən oxu</button></div></div><div class="keys">${questions(e).map(q=>{const a=K[q.n]||'',P=`<input class="pt" id="p${q.n}" data-c="pt" data-n="${q.n}" autocomplete="off" aria-label="Sual ${q.n} balı" value="${showP(q.raw)}">`;
+    if(q.type==='closed'||q.type==='tf')return`<div class="k"><b>${q.n}</b><div class="ops">${[...letters(q)].map(l=>`<button class="o" data-a="key" data-n="${q.n}" data-v="${l}" aria-pressed="${a.includes(l)}" aria-label="Sual ${q.n}, ${l}">${l}</button>`).join('')}</div>${P}</div>`;
+    if(q.type==='open')return`<div class="k"><b>${q.n}</b><div class="ops"><input id="k${q.n}" data-c="ko" data-n="${q.n}" value="${esc(a)}" placeholder="12,5 və ya 1;2" aria-label="Sual ${q.n} cavabı"></div>${P}</div>`;
+    if(q.type==='match'){const m=a.split('|');return`<div class="k t"><b>${q.n}</b><div class="ops"><div class="mt">${[1,2,3].map(r=>`<b>${r}</b>`).join('')}${[...'abcde'].map(l=>`${[0,1,2].map(r=>`<button class="o" data-a="keym" data-n="${q.n}" data-r="${r}" data-v="${l}" aria-pressed="${(m[r]||'').includes(l)}" aria-label="Sual ${q.n}, sütun ${r+1}, ${l}">${l}</button>`).join('')}`).join('')}</div></div>${P}</div>`}
+    return`<div class="k"><b>${q.n}</b><div class="ops mut">Yazılı, balı müəllim verir</div>${P}</div>`}).join('')}</div>`}
+/* ===== Skan ===== */
+let auto=true,keyMode=false,sess=[],last=null;
+const cam={on:false,async start(){try{this.st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})}catch(e){toast('Kamera açılmadı. «Şəkil çək və ya seç» düyməsindən istifadə edin.');return}
+    const v=$('#vid');if(!v){this.st.getTracks().forEach(t=>t.stop());return}this.on=true;v.srcObject=this.st;await v.play().catch(()=>{});$('#cam0').hidden=true;$('#camst').hidden=false;$('#camoff').hidden=false;v.hidden=false;const t=this.st.getVideoTracks()[0],cp=t.getCapabilities?t.getCapabilities():{};$('#torch').hidden=!cp.torch;last=null;this.loop()},
+  stop(){this.on=false;if(this.st)this.st.getTracks().forEach(t=>t.stop());this.st=null},
+  async torch(){const t=this.st&&this.st.getVideoTracks()[0];this.l=!this.l;try{await t.applyConstraints({advanced:[{torch:this.l}]})}catch{}},
+  loop(){if(!this.on)return;const v=$('#vid');if(v&&v.videoWidth&&!$('#dlg').open&&!document.hidden){let r;try{r=scanImage(v,v.videoWidth,v.videoHeight,byCode)}catch(e){r={err:'Oxunmadı, yenidən tutun'}}
+      this.box(r);if(r.err){$('#camst').textContent=r.err;this.pv=null}else{const g=r.ex.id+r.page+r.sid+r.variant+JSON.stringify(r.ans);
+        if(g===last)$('#camst').textContent='Saxlanıldı. Növbəti vərəqi göstərin';else if(g===this.pv){last=g;this.pv=null;if(navigator.vibrate)navigator.vibrate(80);accept(r).then(afterScan)}else{this.pv=g;$('#camst').textContent='Oxunur, tərpətməyin'}}}
+    setTimeout(()=>this.loop(),90)},
+  box(r){const c=$('#ov'),v=$('#vid');c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d');if(!r.quad)return;x.lineWidth=c.width/110;x.strokeStyle=r.err?'#ffc04d':'#37e08d';x.lineJoin='round';x.beginPath();r.quad.forEach(p=>x.lineTo(p[0]*c.width,p[1]*c.height));x.closePath();x.stroke()}};
+const byCode=c=>cur&&cur.code===c?cur:S.exams.find(e=>e.code===c);
+function vScan(e){const k=keyless(e);return`<div class="two"><div><div class="cam"><video id="vid" playsinline muted hidden></video><canvas id="ov"></canvas><div id="cam0"><h2>${keyMode?'Doldurulmuş açar vərəqini göstərin':'Vərəqi kameraya göstərin'}</h2><p>Dörd künc nişanı kadrda olsun, vərəq düz və işıqlı yerdə qalsın.</p><button class="pri" data-a="cam">Kameranı aç</button><span class="btn">Şəkil çək və ya seç<input class="fi" id="files" type="file" accept="image/*" multiple data-c="files" aria-label="Şəkil çək və ya seç"></span></div><div class="st" id="camst" hidden role="status"></div></div>
+  <div class="row" id="camoff" hidden style="margin-top:12px"><button data-a="camstop">Kameranı bağla</button><button data-a="torch" id="torch">İşıq</button></div></div>
+  <div class="stackv">${keyMode?'<p class="note">Oxunan cavablar imtahanın açarı kimi yazılacaq. <button class="txt" data-a="keyoff">Adi skana qayıt</button></p>':k?`<p class="note">${k} sualın doğru cavabı qeyd olunmayıb. Skan etmək olar, bal açar dolduqdan sonra özü hesablanacaq.</p>`:''}
+  <label class="ck"><input type="checkbox" id="auto" data-c="auto"${auto?' checked':''}>Aydın oxunan vərəqi soruşmadan saxla</label><label class="ck"><input type="checkbox" id="aft" data-c="pref" data-k="after"${pref.after?' checked':''}>Skandan sonra göndərmə pəncərəsini aç</label><div class="row"><button data-a="try">Nümunə vərəqlə yoxla</button></div>
+  <section><h2>Bu dəfə skan olunanlar</h2><div id="sess">${sessH()}</div></section></div></div>`}
+const sessH=()=>sess.filter(i=>S.results.some(r=>r.id===i&&cur&&r.exam===cur.id)).map(i=>{const r=S.results.find(r=>r.id===i),g=grade(cur,r);return`<div class="sr"><button class="res" data-a="open" data-id="${r.id}"><span class="mut">${esc(r.sid)}</span><span>${esc(nameOf(r))}${r.sent?'<br>'+sentTag(r):''}</span><strong>${fmt(g.score)}</strong></button><button data-a="send" data-id="${r.id}" aria-label="${esc(nameOf(r))}, göndər">Göndər</button></div>`}).join('')||'<p class="mut">Hələ vərəq oxunmayıb.</p>';
+function toJPEG(rect){const c=document.createElement('canvas');c.width=1260;c.height=1782;const x=c.getContext('2d'),d=x.createImageData(1260,1782);for(let i=0,j=0;i<rect.length;i++,j+=4){d.data[j]=d.data[j+1]=d.data[j+2]=rect[i];d.data[j+3]=255}x.putImageData(d,0,0);return c}
+function marksOn(x,k,e,r,p){const L=layout(e).pages[p];if(!L)return;const g=grade(e,r),K=e.keys[r.variant]||{};x.lineWidth=.6*k;for(const it of L.qs){const n=it.q.n,a=r.ans[n]||'',s=g.by[n].s,t=it.q.type,key=K[n]||'';
+    const on=b=>t==='open'?a[b.g]===b.v:t==='match'?(a.split('|')[b.g]||'').includes(b.v):a.includes(b.v),kk=b=>t==='match'?(key.split('|')[b.g]||'').includes(b.v):t!=='open'&&t!=='written'&&key.includes(b.v);
+    for(const b of it.b){const o=on(b),q=kk(b);if(!o&&!q)continue;x.strokeStyle=t==='match'?(o&&q?'#0a9a5b':o?'#e0331a':'#0a9a5b'):o?(s==='ok'||t==='written'?'#0a9a5b':s==='nokey'?'#2b6cd9':'#e0331a'):'#0a9a5b';x.setLineDash(o?[]:[.9*k,.7*k]);x.beginPath();x.arc(b.x*k,b.y*k,(b.r||2.15)*1.2*k,0,7);x.stroke()}}x.setLineDash([])}
+async function accept(r,demo){const e=r.ex;
+  if(keyMode&&!demo){const v=r.variant||'A',K={...(e.keys[v]||{})};for(const q of questions(e))if(q.type!=='written'&&r.ans[q.n])K[q.n]=r.ans[q.n].replace('?','');put('exams',{...e,keys:{...e.keys,[v]:K}});keyMode=false;kv=v;toast('Açar yazıldı. Cavabları bir dəfə gözdən keçirin.');return go(`e-${e.id}-acar`)}
+  const okId=/^\d{4}$/.test(r.sid),old=okId&&S.results.find(x=>x.id===e.id+'-'+r.sid),same=old&&r.page in(old.pages||{})&&Object.keys(r.ans).every(n=>old.ans[n]===r.ans[n]),clash=old&&!same&&old.pages&&old.pages[r.page],unk=okId&&!S.students.some(s=>s.sid===r.sid),noV=e.variants>1&&r.variant.length!==1;
+  if(auto&&!demo&&okId&&!r.flags.length&&!clash&&!noV&&!(unk&&S.students.length)){const x=store(r,r.sid,r.variant||'A');toast(`${nameOf(x)}: ${fmt(grade(r.ex,x).score)} bal`);return}
+  return new Promise(res=>{const T={ans:r.ans,variant:noV?'A':r.variant||'A',sid:r.sid},g=grade(e,T);
+    dlg(`<div class="stackv"><div><h2>${esc(demo?'Nümunə vərəq oxundu':okId?nameOf({sid:r.sid}):'Nömrə oxunmadı')}</h2>${e!==cur?`<p class="warn">Bu vərəq «${esc(e.name)}» imtahanındandır.</p>`:''}</div><div class="row" style="gap:24px"><div class="big">${fmt(g.score)}</div><div class="tri"><span class="ok">Düz ${g.right}</span><span class="bad">Səhv ${g.wrong}</span><span class="mut">Boş ${g.blank}</span>${g.pend?`<span class="warn">Yazılı ${g.pend}</span>`:''}</div></div>
+    ${r.flags.length?`<p class="note">Şübhəli işarə: sual ${esc(r.flags.join(', '))}. Şəkildə yoxlayın, saxladıqdan sonra düzəldə bilərsiniz.</p>`:''}${clash?'<p class="note">Bu nömrənin fərqli nəticəsi artıq var. Saxlasanız, köhnəsi əvəz olunacaq.</p>':''}
+    ${demo?'<p class="mut">Bu, süni doldurulmuş vərəqdir və saxlanmır.</p>':`<div class="g2"><label>İş nömrəsi (4 rəqəm)<input id="r-sid" inputmode="numeric" maxlength="4" value="${esc(r.sid.replace(/\?/g,''))}" list="sids"></label>${e.variants>1?`<label>Variant<select id="r-var">${[...'ABCD'.slice(0,e.variants)].map(v=>opt(v,v,T.variant)).join('')}</select></label>`:''}</div>${unk?'<p class="mut sm">Bu nömrə müdavim siyahısında yoxdur.</p>':''}<datalist id="sids">${S.students.map(s=>`<option value="${s.sid}">${esc(s.name)}</option>`).join('')}</datalist>`}
+    <div class="row">${demo?'':'<button class="pri" id="r-ok">Saxla</button>'}<button class="${demo?'pri':'txt'}" id="r-no">${demo?'Bağla':'Saxlama'}</button></div><canvas class="sheet" id="r-img"></canvas></div>`);
+    const c=toJPEG(r.rect),t=$('#r-img');t.width=1260;t.height=1782;const x=t.getContext('2d');x.drawImage(c,0,0);marksOn(x,RS,e,T,r.page);const D=$('#dlg');D.onclose=()=>{D.onclose=null;res()};$('#r-no').onclick=closeD;
+    if(!demo)$('#r-ok').onclick=()=>{const s=$('#r-sid').value.trim();if(!/^\d{1,4}$/.test(s))return $('#r-sid').focus(),toast('Dörd rəqəmli nömrə yazın');const id=s.padStart(4,'0'),ex2=S.results.find(q=>q.id===e.id+'-'+id);if(id!==r.sid&&ex2&&ex2.pages[r.page]&&!D.dataset.w){D.dataset.w=1;return toast('Bu nömrənin nəticəsi var. Əvəz etmək üçün yenidən «Saxla» basın.')}delete D.dataset.w;store(r,id,$('#r-var')?$('#r-var').value:T.variant);closeD();toast('Saxlanıldı')}})}
+function store(r,sid,variant){const e=r.ex,id=e.id+'-'+sid,o=S.results.find(x=>x.id===id),x=o?clone(o):{id,exam:e.id,sid,ans:{},pages:{}};x.variant=variant;Object.assign(x.ans,r.ans);x.pages[r.page]=1;x.at=Date.now();x.flags=[...new Set([...(x.flags||[]).filter(n=>!(n in r.ans)),...r.flags])];const s=S.students.find(s=>s.sid===sid);if(s)x.name=s.name;put('results',x);fresh.push(id);sess=[id,...sess.filter(i=>i!==id)];
+  toJPEG(r.rect).toBlob(b=>b&&tx('img','readwrite',s=>s.put(b,id+'-'+r.page)),'image/jpeg',.55);if($('#sess'))$('#sess').innerHTML=sessH();if(cur)sub();return x}
+async function files(fs){let bad=[];fresh=[];for(const f of fs){let r;try{const b=await createImageBitmap(f);r=scanImage(b,b.width,b.height,byCode)}catch{r={err:'Şəkil açılmadı'}}if(r.err)bad.push([f.name,r.err]);else await accept(r);if(!location.hash.includes('skan'))return}
+  if(bad.length)dlg(`<h2>${bad.length} şəkil oxunmadı</h2>${bad.map(b=>`<p style="margin-top:10px"><b>${esc(b[0])}</b><br>${esc(b[1])}</p>`).join('')}<button class="pri" style="margin-top:18px" data-a="close">Bağla</button>`);else afterScan()}
+/* Süni «foto»: perspektiv, kölgə və səs-küy */
+function fakePhoto(e,marks,o={}){const p=o.page||0,c=document.createElement('canvas');c.width=1260;c.height=1782;drawSheet(c.getContext('2d'),6,e,p,marks);const g=toGray(c.getContext('2d').getImageData(0,0,1260,1782).data,1260*1782),W=1200,H=1600,Q=o.quad||[[150,110],[1080,150],[1130,1500],[80,1460]],h=homog(Q,[[0,0],[1260,0],[1260,1782],[0,1782]]),d=c.getContext('2d').createImageData(W,H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const[u,v]=ap(h,x,y),i=(y*W+x)*4,a=u|0,b=v|0;let t=95;if(u>=0&&v>=0&&a<1259&&b<1781){const k=b*1260+a,fx=u-a,fy=v-b;t=((g[k]*(1-fx)+g[k+1]*fx)*(1-fy)+(g[k+1260]*(1-fx)+g[k+1261]*fx)*fy)*(.62+.33*x/W)+18}t+=(Math.random()-.5)*16;d.data[i]=d.data[i+1]=d.data[i+2]=t;d.data[i+3]=255}
+  c.width=W;c.height=H;c.getContext('2d').putImageData(d,0,0);return c}
+function fake(e,acc){const K=e.keys.A||{},o={},R=n=>Math.floor(Math.random()*n);for(const q of questions(e)){const k=K[q.n]||'',L=letters(q),ok=k&&Math.random()<acc;if(q.type==='written')o[q.n]=String(Math.min(4,Math.max(0,Math.round(acc*4+Math.random()*2-1))));else if(ok)o[q.n]=q.type==='open'?k.split(';')[0].replace('.',',').slice(0,5):q.type==='match'?k:k[0];else if(Math.random()<.12)o[q.n]='';else o[q.n]=q.type==='open'?String(R(99)):q.type==='match'?[0,1,2].map(()=>'abcde'[R(5)]).join('|'):L[R(L.length)]}return o}
+/* ===== Nəticələr ===== */
+let fq='',sortBy='score';
+const ranked=e=>{const a=results(e).map(r=>({r,g:grade(e,r),n:nameOf(r)}));a.sort((x,y)=>y.g.score-x.g.score);let k=0;a.forEach((x,i)=>{x.k=i&&Math.abs(a[i-1].g.score-x.g.score)<1e-9?a[i-1].k:i+1});return a};
+function vRes(e){const a=ranked(e);if(!a.length)return`<section class="empty" style="grid-template-columns:1fr"><div><h2>Hələ nəticə yoxdur</h2><p>Vərəqləri skan edin, nəticələr burada bal sırası ilə görünəcək.</p><a class="btn pri" href="#e-${e.id}-skan">Skana keç</a></div></section>`;
+  const sc=a.map(x=>x.g.score),pc=a.map(x=>x.g.pct),bins=[0,0,0,0,0];pc.forEach(p=>bins[Math.min(4,p/20|0)]++);const mx=Math.max(...bins),pages=layout(e).pages.length;
+  return`<div class="two"><div><div class="row" style="margin-bottom:8px"><input id="r-q" data-in="rq" placeholder="Ad və ya nömrə axtar" aria-label="Axtar" value="${esc(fq)}" style="flex:1 1 180px"><select id="r-s" data-c="sort" aria-label="Sıralama" style="width:auto">${opt('score','Bala görə',sortBy)}${opt('name','Ada görə',sortBy)}${opt('sid','Nömrəyə görə',sortBy)}</select></div><div id="rl">${resL(e,a,pages)}</div></div>
+  <div class="stackv"><div class="figs"><div><b>${fmt(sc.reduce((s,x)=>s+x,0)/sc.length)}</b>orta bal (${fmt(a[0].g.max)} baldan)</div><div><b>${fmt(sc[0])}</b>ən yüksək</div><div><b>${fmt(sc[sc.length-1])}</b>ən aşağı</div></div>
+  <section><h3>Nəticələrin faizə görə bölgüsü</h3>${bins.map((b,i)=>`<div style="display:grid;grid-template-columns:76px 1fr 28px;gap:10px;align-items:center;margin-top:8px"><span>${i*20}–${i*20+20}%</span><div class="bar" style="height:20px"><i style="width:${mx?b/mx*100:0}%"></i></div><b>${b}</b></div>`).join('')}</section><div class="row"><button class="pri" data-a="sendall">Müdavimlərə göndər</button><button data-a="xlsx">Excel hesabatı</button><button data-a="sheetlink">Skana davam et</button></div></div></div>`}
+function resL(e,a,pages){const q=fq.toLocaleLowerCase('az');let l=a.filter(x=>!q||x.n.toLocaleLowerCase('az').includes(q)||x.r.sid.includes(q));if(sortBy==='name')l=[...l].sort((x,y)=>coll.compare(x.n,y.n));if(sortBy==='sid')l=[...l].sort((x,y)=>x.r.sid.localeCompare(y.r.sid));
+  return l.map(({r,g,n,k})=>{const w=[];if(r.flags&&r.flags.length)w.push('yoxlanmalı işarə var');if(g.pend)w.push(g.pend+' yazılı qiymətsiz');const pg=Object.keys(r.pages||{}).length;if(pg<pages)w.push(`${pages} səhifədən ${pg}-i oxunub`);return`<button class="res" data-a="open" data-id="${esc(r.id)}"><span class="mut">${k}</span><span>${esc(n)}<br><span class="sm mut">${esc(r.sid)}, düz ${g.right}, səhv ${g.wrong}, boş ${g.blank}</span>${w.length?`<br><span class="sm warn">${esc(w.join(', '))}</span>`:''}${r.sent?'<br>'+sentTag(r):''}</span><strong>${fmt(g.score)}</strong><span class="bar"><i style="width:${g.pct}%"></i></span></button>`}).join('')||'<p class="mut" style="padding:20px 0">Tapılmadı.</p>'}
+const show=(q,a)=>!a?'boş':q.type==='written'?WL[+a]:q.type==='match'?a.split('|').map((x,i)=>i+1+(x||'–')).join(' '):a;
+async function dRes(id){const r=S.results.find(x=>x.id===id),e=r&&exam(r.exam);if(!r)return;const g=grade(e,r),K=e.keys[r.variant]||{},n=nameOf(r),ns=layout(e).pages.length,rk=ranked(e).find(x=>x.r.id===id).k;
+  dlg(`<div class="stackv" data-rid="${esc(id)}"><div class="row" style="justify-content:space-between"><div><h2>${esc(n)}</h2><p class="mut">${esc(r.sid)}${e.variants>1?', variant '+esc(r.variant):''}, ${rk}-ci yer</p></div><button data-a="close">Bağla</button></div><div class="row" style="gap:24px"><div class="big">${fmt(g.score)}</div><div><div class="mut">${fmt(g.max)} baldan, ${fmt(g.pct,0)}%</div><div class="tri"><span class="ok">Düz ${g.right}</span><span class="bad">Səhv ${g.wrong}</span><span class="mut">Boş ${g.blank}</span></div></div></div>
+  <div class="row"><button class="pri" data-a="send" data-id="${esc(id)}">Müdavimə göndər</button><button class="dan" data-a="rdel" data-id="${esc(id)}">Sil</button></div>
+  <div id="imgs"></div><div class="g2"><label>İş nömrəsi<input id="d-sid" inputmode="numeric" maxlength="4" data-c="rsid" value="${esc(r.sid)}"></label>${e.variants>1?`<label>Variant<select id="d-var" data-c="rvar">${[...'ABCD'.slice(0,e.variants)].map(v=>opt(v,v,r.variant)).join('')}</select></label>`:''}</div>
+  <section><h3>Cavablar</h3><p class="mut sm">Səhv oxunan cavabı burada düzəldin.</p>${questions(e).map(q=>{const a=r.ans[q.n]||'',b=g.by[q.n],fl=(r.flags||[]).includes(q.n),at=`id="a${q.n}" data-c="ra" data-n="${q.n}" aria-label="Sual ${q.n} cavabı"`;
+    const inp=q.type==='closed'||q.type==='tf'?`<select ${at}>${opt('','boş',a)}${[...letters(q)].map(l=>opt(l,l,a)).join('')}${a.length>1?opt(a,a+' (iki işarə)',a):''}</select>`:q.type==='written'?`<select ${at}>${opt('','qiymətsiz',a)}${WL.map((l,i)=>opt(i,l,a===''?'x':a)).join('')}</select>`:`<input ${at} value="${esc(q.type==='match'?(a?a.split('|').map(x=>x||'-').join(' '):''):a)}"${q.type==='match'?' placeholder="a c e"':''}>`;
+    return`<div class="ed"><b>${q.n}</b>${inp}<span class="${b.s==='ok'?'ok':b.s==='bad'?'bad':'mut'} sm">${b.s==='ok'?'düz':b.s==='pend'?'qiymət verin':b.s==='nokey'?'açar yoxdur':b.s==='part'?'hissəvi':q.type==='written'?'':'düzgün: '+esc(show(q,K[q.n]))}${fl?'<br><span class="warn">yoxlayın</span>':''}</span><span>${fmt(b.p)}</span></div>`}).join('')}</section></div>`);
+  for(let p=0;p<ns;p++){const b=await tx('img','readonly',s=>s.get(id+'-'+p)).catch(()=>null);if(!b||!$('#imgs'))continue;const im=await createImageBitmap(b),c=document.createElement('canvas');c.className='sheet';c.width=1260;c.height=1782;const x=c.getContext('2d');x.drawImage(im,0,0);marksOn(x,RS,e,r,p);$('#imgs')?.append(c)}}
+/* ===== Müdavimə göndərmə ===== */
+const pref={ans:true,key:false,after:false};try{Object.assign(pref,JSON.parse(localStorage.getItem('cs-send')||'{}'))}catch{}
+const keepPref=()=>{try{localStorage.setItem('cs-send',JSON.stringify(pref))}catch{}};
+const stud=sid=>S.students.find(s=>s.sid===sid),MAIL=/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$/;
+function normPhone(t){let d=String(t??'').trim();const plus=d[0]==='+';d=d.replace(/\D/g,'');if(!d)return'';if(!plus){if(d.startsWith('00'))d=d.slice(2);else if(d[0]==='0'&&d.length===10)d='994'+d.slice(1);else if(d.length===9)d='994'+d}return/^[1-9]\d{9,14}$/.test(d)?'+'+d:null}
+function message(r,short){const e=exam(r.exam),g=grade(e,r),K=e.keys[r.variant]||{},s=stud(r.sid),Q=questions(e),nm=s?s.name:r.name||'';
+  const top=[`Salam${nm?', '+nm:''}!`,`İmtahan: ${e.name}${e.date?' ('+e.date+')':''}`,`Bal: ${fmt(g.score)} / ${fmt(g.max)} (${fmt(g.pct,0)}%)`,`Düz: ${g.right}, səhv: ${g.wrong}, boş: ${g.blank}`];if(g.pend)top.push(`Hələ qiymətləndirilməyib: ${g.pend} yazılı sual`);
+  if(!pref.ans)return top.join('\n');
+  if(short)return top.join('\n')+'\nCavablar (+ düz, - səhv): '+Q.map(q=>{const a=r.ans[q.n]||'',b=g.by[q.n].s;return b==='pend'?q.n+'?':`${q.n}:${show(q,a)}${b==='ok'?'+':b==='bad'?'-':b==='part'?'±':''}${pref.key&&q.type!=='written'&&b!=='ok'&&K[q.n]?` (${show(q,K[q.n])})`:''}`}).join('; ');
+  return top.join('\n')+'\n\nCavablarınız:\n'+Q.map(q=>{const a=r.ans[q.n]||'',b=g.by[q.n];if(q.type==='written')return`${q.n}. Yazılı: ${b.s==='pend'?'qiymət gözləyir':fmt(b.p)+' bal'}`;
+    return`${q.n}. ${show(q,a)}${{ok:', düz',bad:', səhv',part:', qismən düz'}[b.s]||''}${pref.key&&b.s!=='ok'&&K[q.n]?`, düzgün cavab: ${show(q,K[q.n])}`:''}`}).join('\n')}
+const mark=r=>{const e=exam(r.exam),g=grade(e,r);return JSON.stringify([g.score,g.max,r.ans]).split('').reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7)},isSent=r=>r.sent&&r.sent.m===mark(r);
+const CH={wa:'WhatsApp',sms:'SMS',gm:'Gmail',ml:'E-poçt tətbiqi'};
+let fresh=[],Qs=[],qi=0;
+function sendQ(ids,i=0){Qs=ids.filter(x=>S.results.some(r=>r.id===x));qi=i;if(!Qs.length)return;vSend();$('#dlg').onclose=()=>{$('#dlg').onclose=null;if(tab==='netice')render();else if($('#sess'))$('#sess').innerHTML=sessH()}}
+function vSend(){const r=S.results.find(x=>x.id===Qs[qi]);if(!r)return closeD();const e=exam(r.exam),g=grade(e,r),s=stud(r.sid),w=[];
+  if(g.nokey)w.push(`${g.nokey} sualın açarı yoxdur`);if(g.pend)w.push(`${g.pend} yazılı sual qiymətsizdir`);if((r.flags||[]).length)w.push(`şübhəli işarə: sual ${r.flags.join(', ')}`);const n=layout(e).pages.length,k=Object.keys(r.pages||{}).length;if(k<n)w.push(`${n} səhifədən ${k}-i oxunub`);
+  dlg(`<div class="stackv" id="snd"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><h2>${esc(nameOf(r))}</h2><p class="mut">${esc(r.sid)}, ${fmt(g.score)} bal${Qs.length>1?`, ${qi+1}/${Qs.length}`:''}</p></div><button data-a="close">Bağla</button></div>
+  ${w.length?`<p class="note">Göndərməzdən əvvəl yoxlayın: ${esc(w.join('; '))}.</p>`:''}
+  ${s?'':`<label>Ad, soyad (siyahıya əlavə olunacaq)<input id="c-n" data-c="ct" value="${esc(r.name||'')}"></label>`}<div class="g2"><label>Telefon<input id="c-p" type="tel" inputmode="tel" data-c="ct" data-in="ct" value="${esc(s&&s.phone||'')}" placeholder="050 123 45 67"></label><label>E-poçt<input id="c-e" type="email" data-c="ct" data-in="ct" value="${esc(s&&s.email||'')}" placeholder="ad@example.com"></label></div>
+  <div class="row" id="s-l"></div><p class="sm mut" id="s-st" role="status"></p>
+  <div><label class="ck"><input type="checkbox" id="s-a" data-c="pref" data-k="ans"${pref.ans?' checked':''}>Sualların cavablarını da yaz</label><label class="ck"><input type="checkbox" id="s-k" data-c="pref" data-k="key"${pref.key?' checked':''}>Səhv suallarda düzgün cavabı göstər</label></div>
+  <pre id="s-m" class="note" style="margin:0;max-height:230px;overflow:auto;white-space:pre-wrap;font:14px/1.5 Rubik,system-ui,sans-serif"></pre>
+  <div class="row"><button class="txt" data-a="scopy">Mətni kopyala</button>${Qs.length>1?`<button data-a="sprev"${qi?'':' disabled'}>Əvvəlki</button><button data-a="snext"${qi<Qs.length-1?'':' disabled'}>Növbəti</button>`:''}</div></div>`);$('#dlg').scrollTop=0;links()}
+function links(){const r=S.results.find(x=>x.id===Qs[qi]);if(!r||!$('#s-l'))return;const p=normPhone($('#c-p').value),m=$('#c-e').value.trim(),mail=MAIL.test(m)?m:'',t=message(r),E=encodeURIComponent,sub=exam(r.exam).name+' – nəticə',ios=/iP(hone|ad|od)/.test(navigator.userAgent),L=[];
+  if(p)L.push(['wa',`https://wa.me/${p.slice(1)}?text=${E(t)}`],['sms',`sms:${p}${ios?'&':'?'}body=${E(message(r,true))}`]);
+  if(mail)L.push(['gm',`https://mail.google.com/mail/?view=cm&fs=1&to=${E(mail)}&su=${E(sub)}&body=${E(t)}`],['ml',`mailto:${E(mail).replace('%40','@')}?subject=${E(sub)}&body=${E(t.replace(/\n/g,'\r\n'))}`]);
+  const H=L.map(([k,u],i)=>`<a class="btn${i?'':' pri'}" data-a="sent" data-k="${k}" href="${esc(u)}" target="_blank" rel="noopener">${CH[k]}</a>`).join('')||'<p class="mut">Göndərmək üçün telefon və ya e-poçt yazın.</p>';if(links.h!==H||!$('#s-l').innerHTML){links.h=H;$('#s-l').innerHTML=H}
+  $('#s-m').textContent=t;$('#s-st').textContent=(p===null?'Telefon nömrəsi tam deyil. ':'')+(m&&!mail?'E-poçt ünvanı düzgün deyil. ':'')+(r.sent?isSent(r)?`${CH[r.sent.k]} ilə göndərməyə açılıb.`:'Əvvəl göndərilib, sonra nəticə dəyişib. Yenidən göndərin.':'')}
+const sentTag=r=>r.sent?isSent(r)?'<span class="sm ok">göndərməyə açılıb</span>':'<span class="sm warn">dəyişib, yenidən göndərin</span>':'';
+const afterScan=()=>{const f=fresh;fresh=[];if(pref.after&&!keyMode&&f.length&&!$('#dlg').open)sendQ(f)};
+/* ===== Analiz ===== */
+let av='A';
+function vAna(e){if(av>'ABCD'[e.variants-1])av='A';const R=results(e).filter(r=>r.variant===av),K=e.keys[av]||{};const sel=e.variants>1?`<select id="a-var" data-c="av" aria-label="Variant" style="width:auto">${[...'ABCD'.slice(0,e.variants)].map(v=>opt(v,'Variant '+v,av)).join('')}</select>`:'';
+  if(!R.length)return`${sel}<p style="margin-top:14px">Analiz üçün ən azı bir skan olunmuş vərəq lazımdır.</p>`;const G=R.map(r=>grade(e,r)),Q=questions(e).map(q=>({q,c:G.filter(g=>g.by[q.n].s==='ok').length/R.length*100,nk:G[0].by[q.n].s==='nokey'})),hard=Q.filter(x=>!x.nk&&x.q.type!=='written').sort((a,b)=>a.c-b.c).slice(0,3);
+  return`<div class="row" style="justify-content:space-between;margin-bottom:12px"><div><h2>${hard.length?`Ən çətin suallar: ${hard.map(h=>h.q.n).join(', ')}`:'Sualların analizi'}</h2><p class="mut">Hər sualı neçə faizin düz yazdığı, ${R.length} vərəq üzrə</p></div>${sel}</div><div class="keys" style="columns:340px auto">${Q.map(({q,c,nk})=>{const cnt={};R.forEach(r=>{const a=r.ans[q.n]||'';cnt[a]=(cnt[a]||0)+1});const ks=q.type==='closed'||q.type==='tf'?[...letters(q)]:Object.keys(cnt).filter(k=>k).sort((a,b)=>cnt[b]-cnt[a]).slice(0,3),multi=Object.keys(cnt).filter(k=>k.length>1).reduce((s,k)=>s+cnt[k],0);
+    return`<div class="an" style="break-inside:avoid"><b>${q.n}</b><div class="bar" style="height:12px"><i style="width:${nk?0:c}%"></i></div><b style="text-align:right">${nk?'–':fmt(c,0)+'%'}</b><div class="d sm">${ks.map(k=>`<span class="${(q.type==='open'?sameOpen(k,K[q.n]||''):q.type==='match'?k===K[q.n]:q.type!=='written'&&(K[q.n]||'').includes(k))?'ok':'mut'}">${esc(show(q,k))}: ${cnt[k]||0}</span>`).join('')}${cnt['']?`<span class="mut">boş: ${cnt['']}</span>`:''}${multi&&(q.type==='closed'||q.type==='tf')?`<span class="mut">iki işarə: ${multi}</span>`:''}</div></div>`}).join('')}</div>`}
+function excel(e){const a=ranked(e),Q=questions(e),f=x=>+(+x).toFixed(6);const main=[['Yer','İş nömrəsi','Ad, soyad','Qrup','Variant','Bal','Maksimum','Faiz','Düz','Səhv','Boş','Yazılı qiymətsiz'],...a.map(({r,g,n,k})=>[k,r.sid,n,(S.students.find(s=>s.sid===r.sid)||{}).group||'',r.variant,f(g.score),f(g.max),+g.pct.toFixed(1),g.right,g.wrong,g.blank,g.pend])];
+  const ans=[['İş nömrəsi','Ad, soyad',...Q.map(q=>'S'+q.n)],...[...'ABCD'.slice(0,e.variants)].map(v=>['Açar '+v,'',...Q.map(q=>q.type==='written'?'':show(q,(e.keys[v]||{})[q.n]))]),...a.map(({r,n})=>[r.sid,n,...Q.map(q=>show(q,r.ans[q.n]))])],pts=[['İş nömrəsi','Ad, soyad',...Q.map(q=>'S'+q.n)],...a.map(({r,g,n})=>[r.sid,n,...Q.map(q=>f(g.by[q.n].p))])];
+  const an=[['Variant','Sual','Növ','Düz sayı','Vərəq sayı','Düz faizi']];for(const v of'ABCD'.slice(0,e.variants)){const G=a.filter(x=>x.r.variant===v);if(G.length)Q.forEach(q=>{const c=G.filter(x=>x.g.by[q.n].s==='ok').length;an.push([v,q.n,TYPES[q.type],c,G.length,+(c/G.length*100).toFixed(1)])})}
+  return makeXLSX([{name:'Nəticələr',rows:main,w:[6,12,28,18,9,11,11,8,7,7,7,17]},{name:'Cavablar',rows:ans,w:[12,28]},{name:'Ballar',rows:pts,w:[12,28]},{name:'Sual analizi',rows:an,w:[9,7,22,10,11,10]}])}
+/* ===== Müdavimlər və ehtiyat ===== */
+let sq='';
+const nextSid=()=>{const u=new Set(S.students.map(s=>s.sid));let i=1;while(u.has(String(i).padStart(4,'0')))i++;return i>9999?null:String(i).padStart(4,'0')};
+function vStud(){return`<div class="two"><div><h1>Müdavimlər</h1><p class="mut" style="margin:8px 0 14px">Hərənin 4 rəqəmli iş nömrəsi var. Vərəqdəki nömrə ilə ad özü tapılır.</p>${S.students.length>8?`<input id="s-q" data-in="sq" placeholder="Axtar" aria-label="Axtar" value="${esc(sq)}">`:''}<div id="sl">${studL()}</div></div>
+  <form class="stackv" id="sf"><h2>Siyahı əlavə et</h2><label>Hər sətirdə bir ad<textarea id="s-list" rows="8" placeholder="Ad Soyad, 050 123 45 67, ad@example.com&#10;0025 Ad Soyad"></textarea></label><p class="mut sm">Telefon və e-poçt istəyə bağlıdır. İş nömrəsi yazmasanız, avtomatik verilir. Excel-dən də yapışdırmaq olar. Siyahıda olan adı əlaqə məlumatı ilə yazsanız, o müdavimin məlumatı yenilənir.</p><label>Kateqoriya<select id="s-group">${opt('','Seçilməyib')}${GROUPS.map(g=>opt(g,g)).join('')}</select></label><button class="pri">Əlavə et</button></form></div>`}
+function studL(){const q=sq.toLocaleLowerCase('az');return S.students.filter(s=>!q||(s.sid+s.name+s.group+(s.phone||'')+(s.email||'')).toLocaleLowerCase('az').includes(q)).sort((a,b)=>coll.compare(a.name,b.name)).map(s=>`<div class="per"><b>${esc(s.sid)}</b><span>${esc(s.name)}${[s.group,s.phone,s.email].some(Boolean)?`<br><span class="mut sm" style="overflow-wrap:anywhere">${esc([s.group,s.phone,s.email].filter(Boolean).join(', '))}</span>`:''}</span><button class="txt" data-a="sed" data-id="${esc(s.id)}">Düzəlt</button><button class="dan" data-a="sdel" data-id="${esc(s.id)}" aria-label="${esc(s.name)} sil">Sil</button></div>`).join('')||'<p class="mut" style="padding:14px 0">Siyahı boşdur.</p>'}
+function parseLine(l){let t=l.trim(),email='',phone='',sid='';if(!t)return null;const PH=/(?:\+|\b)\d[\d ()\-]{7,}\d/;t=t.replace(/[^\s,;<>()]+@[^\s,;<>()]+/,m=>{if(MAIL.test(m)){email=m;return' '}return m});
+  const m=/^(\d{1,4})(?=[\s.;,)\t-])[\s.;,)\t-]+/.exec(t);if(m){const rest=t.slice(m[0].length),p=/^\+?\d/.test(rest)&&PH.exec(rest);if(!/^\+?\d/.test(rest)||p&&normPhone(p[0])){sid=m[1].padStart(4,'0');t=rest}}
+  const p=PH.exec(t);if(p){const n=normPhone(p[0]);if(n){phone=n;t=t.replace(p[0],' ')}}
+  const name=t.replace(/[\t;,]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80);return{sid,name,phone,email}}
+document.addEventListener('submit',ev=>{if(ev.target.id!=='sf')return;ev.preventDefault();let n=0,up=0;const bad=[],low=s=>s.toLocaleLowerCase('az');for(const l of $('#s-list').value.split('\n')){const x=parseLine(l);if(!x)continue;const ct={...(x.phone?{phone:x.phone}:{}),...(x.email?{email:x.email}:{})},has=x.phone||x.email;
+    const old=x.sid?stud(x.sid):has?(z=>z.length===1?z[0]:null)(S.students.filter(s=>low(s.name)===low(x.name))):null;
+    if(old){if(has&&(!x.name||low(old.name)===low(x.name))){put('students',{...old,...ct});up++}else bad.push(l.trim());continue}
+    if(!x.name||/\d{5}|@/.test(x.name)){bad.push(l.trim());continue}const sid=x.sid||nextSid();if(!sid)break;put('students',{id:'s'+sid,sid,name:x.name,group:$('#s-group').value,phone:'',email:'',...ct});n++}
+  render();if(bad.length)$('#s-list').value=bad.join('\n');toast([n&&n+' müdavim əlavə olundu',up&&up+' müdavimin əlaqəsi yeniləndi',bad.length&&bad.length+' sətir qəbul olunmadı, sahədə qaldı'].filter(Boolean).join('. ')||'Siyahı boşdur')});
+function vBack(){return`<div class="stackv" style="max-width:640px"><h1>Ehtiyat surət</h1><p>${cloud?'İmtahanlar və nəticələr hesabınızda saxlanır, skan şəkilləri isə yalnız bu cihazda qalır.':'Bütün məlumat yalnız bu cihazın brauzerində saxlanır. Brauzer yaddaşı silinsə, itər. Hər imtahandan sonra surət çıxarın.'}</p><div class="row"><button class="pri" data-a="bk">Surəti endir</button><span class="btn">Surətdən bərpa et<input class="fi" type="file" id="b-f" accept=".json,application/json" data-c="restore" aria-label="Surətdən bərpa et"></span></div><p class="mut">${S.exams.length} imtahan, ${S.students.length} müdavim, ${S.results.length} nəticə</p></div>`}
+/* ===== Nümunə ===== */
+let dE;function demoExam(){if(dE)return dE;const s=sections('closed:16,open:3,match:2,written:2');s[0].neg=.25;s[1].pts=2;s[2].pts=1.5;s[3].pts=3;const A={};[...'CADBEBACDDEABCBE'].forEach((l,i)=>A[i+1]=l);A[17]='12,5';A[18]='0,75';A[19]='144';A[20]='ac|b|d';A[21]='e|ad|c';return dE={id:'numune',at:Date.now(),name:'Riyaziyyat, nümunə imtahan',group:'Abituriyent',date:today(),code:2741,lay:5,sections:s,variants:1,partial:true,floor0:false,keys:{A},pts:{},printed:true}}
+function demo(){const e=clone(demoExam());put('exams',e);const N=['Aysel Nümunə','Murad Nümunə','Nigar Nümunə','Orxan Nümunə','Ləman Nümunə','Tural Nümunə','Günel Nümunə','Elvin Nümunə'];N.forEach((n,i)=>{const sid=String(9001+i);put('results',{id:e.id+'-'+sid,exam:e.id,sid,name:n,variant:'A',ans:fake(e,.95-i*.09),pages:{0:1},flags:[],at:Date.now()})});go('e-numune-netice');toast('Nümunə məlumatdır, istədiyiniz vaxt silin')}
+/* ===== Hadisələr ===== */
+const negKey=e=>questions(e).filter(q=>q.type==='open'&&Object.values(e.keys).some(K=>(K[q.n]||'').includes('-'))).map(q=>q.n);
+function struct(e){e.lay=5;if(e.printed){e.code=newCode();e.printed=false;toast('Quruluş dəyişdi. Əvvəl çap olunmuş vərəqlər artıq oxunmayacaq, yenidən çap edin.')}}
+const redraw=()=>{$('#pv').innerHTML=layout(cur).pages.map((_,i)=>sheetC(cur.id,i,4)).join('');paint();sub()};
+const A={close:closeD,
+  newlay(){ask('Əvvəl çap olunmuş vərəqlər artıq oxunmayacaq. Yeni formaya keçilsin?','Keçir',()=>{const e=clone(cur);e.lay=5;if(layout(e).pages.length>4)return toast('Yeni formada bu imtahan 4 səhifəyə sığmır. Sual sayını azaldın.');e.code=newCode();e.printed=false;put('exams',e);render();const n=negKey(e);toast(n.length?`Yeni forma hazırdır. Sual ${n.join(', ')} açarında mənfi cavab var, vərəqdə isə - işarəsi yoxdur.`:'Yeni forma hazırdır, vərəqi yenidən çap edin.')})},new:dNew,demo,
+  secadd(){const e=clone(cur);e.sections.push({id:uid(),type:'closed',count:5,opts:5,pts:1,neg:0});struct(e);put('exams',e);render()},
+  secdel(b){const e=clone(cur);e.sections.splice(+b.dataset.i,1);struct(e);e.pts={};put('exams',e);render()},
+  dup(){const e=clone(cur);Object.assign(e,{id:uid(),at:Date.now(),code:newCode(),lay:5,printed:false,name:e.name+' (surət)'});put('exams',e);go(`e-${e.id}-vereq`)},
+  exdel(){const e=cur;ask(`«${e.name}» və ${results(e).length} nəticəsi silinsin?`,'Sil',()=>{results(e).forEach(r=>drop('results',r.id));drop('exams',e.id);go('imtahanlar')})},
+  async pdf(b){b.disabled=true;const e=cur,n=layout(e).pages.length,f=await makePDF(n,(x,k,i)=>drawSheet(x,k,e,i));b.disabled=false;if(!e.printed)put('exams',{...e,printed:true});cur=exam(e.id);save(safe(e.name)+' vərəq.pdf',f)},
+  pdfall(b){const e=cur,all=S.students;if(!all.length)return toast('Əvvəl Müdavimlər bölməsində siyahı yaradın');const gs=[...new Set(all.map(s=>s.group||''))];
+    dlg(`<div class="stackv"><h2>Adlarla çap</h2><p>Hər müdavim üçün adı və iş nömrəsi doldurulmuş ayrıca vərəq hazırlanır.</p><label>Kim üçün<select id="pg">${opt('*','Hamı ('+all.length+')')}${gs.map(g=>opt(g,(g||'Kateqoriyasız')+' ('+all.filter(s=>(s.group||'')===g).length+')',e.group)).join('')}</select></label><div class="row"><button class="pri" id="pgo">PDF hazırla</button><button class="txt" data-a="close">Ləğv et</button></div></div>`);
+    $('#pgo').onclick=async ev=>{ev.target.disabled=true;ev.target.textContent='Hazırlanır…';const g=$('#pg').value,l=all.filter(s=>g==='*'||(s.group||'')===g).sort((a,b)=>coll.compare(a.name,b.name)),n=layout(e).pages.length,f=await makePDF(l.length*n,(x,k,i)=>drawSheet(x,k,e,i%n,l[i/n|0]));put('exams',{...exam(e.id),printed:true});cur=exam(e.id);closeD();save(safe(e.name)+' adlarla.pdf',f)}},
+  key(b){const e=clone(cur),K=e.keys[kv]||(e.keys[kv]={}),n=b.dataset.n,v=b.dataset.v,a=K[n]||'';K[n]=a.includes(v)?a.replace(v,''):[...a,v].sort().join('');b.setAttribute('aria-pressed',K[n].includes(v));put('exams',e);cur=e},
+  keym(b){const e=clone(cur),K=e.keys[kv]||(e.keys[kv]={}),n=b.dataset.n,v=b.dataset.v,m=(K[n]||'||').split('|'),r=+b.dataset.r;m[r]=m[r].includes(v)?m[r].replace(v,''):[...m[r],v].sort().join('');K[n]=m.join('|')==='||'?'':m.join('|');b.setAttribute('aria-pressed',m[r].includes(v));put('exams',e);cur=e},
+  keyscan(){keyMode=true;go(`e-${cur.id}-skan`)},keyoff(){keyMode=false;render()},cam(){cam.start()},camstop(){render()},torch(){cam.torch()},
+  try(){const e=cur,p=fakePhoto(e,{sid:'0042',name:'Nümunə',variant:'A',ans:fake(e,.75)}),r=scanImage(p,p.width,p.height,byCode);r.err?toast(r.err):accept(r,true)},
+  send(b){sendQ([b.dataset.id])},sprev(){qi--;vSend()},snext(){qi++;vSend()},
+  sendall(){const all=ranked(cur).map(x=>x.r),un=all.filter(r=>!isSent(r)),has=r=>{const s=stud(r.sid);return s&&(s.phone||s.email)},no=un.filter(r=>!has(r)).length,go1=l=>sendQ(l.map(r=>r.id));
+    if(!un.length)return ask('Bütün nəticələr artıq göndərməyə açılıb. Yenidən göndərmək istəyirsiniz?','Yenidən göndər',()=>setTimeout(()=>go1(all)));
+    if(no&&no<un.length)toast(no+' müdavimin əlaqə məlumatı yoxdur, onlar sonda gələcək');go1([...un.filter(has),...un.filter(r=>!has(r))])},
+  sent(b){const r=S.results.find(x=>x.id===Qs[qi]);put('results',{...r,sent:{k:b.dataset.k,at:Date.now(),m:mark(r)}});setTimeout(()=>{if($('#s-st'))$('#s-st').textContent=CH[b.dataset.k]+' açıldı. Mesajı orada «Göndər» ilə təsdiqləyin.'},50)},
+  scopy(){navigator.clipboard.writeText($('#s-m').textContent).then(()=>toast('Kopyalandı'),()=>toast('Kopyalamaq alınmadı'))},
+  open(b){dRes(b.dataset.id)},rdel(b){const id=b.dataset.id;ask('Bu nəticə silinsin?','Sil',()=>{drop('results',id);render()})},
+  xlsx(){save(safe(cur.name)+' nəticələr.xlsx',excel(cur))},sheetlink(){go(`e-${cur.id}-skan`)},
+  sdel(b){const s=S.students.find(x=>x.id===b.dataset.id);ask(`${s.name} siyahıdan silinsin?`,'Sil',()=>{S.results.filter(r=>r.sid===s.sid&&!r.name).forEach(r=>put('results',{...r,name:s.name}));drop('students',s.id);render()})},
+  sed(b){const s=S.students.find(x=>x.id===b.dataset.id);dlg(`<form id="ef" class="stackv"><h2>Müdavimi düzəlt</h2><label>Ad, soyad<input id="e-n" required value="${esc(s.name)}"></label><label>Telefon<input id="e-p" type="tel" value="${esc(s.phone||'')}" placeholder="050 123 45 67"></label><label>E-poçt<input id="e-e" type="email" value="${esc(s.email||'')}"></label><label>Kateqoriya<select id="e-g">${opt('','Seçilməyib',s.group)}${GROUPS.map(g=>opt(g,g,s.group)).join('')}</select></label><div class="row"><button class="pri">Saxla</button><button type="button" class="txt" data-a="close">Ləğv et</button></div></form>`);$('#ef').onsubmit=ev=>{ev.preventDefault();const p=normPhone($('#e-p').value),m=$('#e-e').value.trim();if(p===null)return $('#e-p').focus(),toast('Telefon nömrəsi tam deyil');if(m&&!MAIL.test(m))return $('#e-e').focus(),toast('E-poçt ünvanı düzgün deyil');put('students',{...stud(s.sid),phone:p,email:m,name:$('#e-n').value.trim()||s.name,group:$('#e-g').value});closeD();render()}},
+  bk(){save('CavabSkan ehtiyat '+today()+'.json',new Blob([JSON.stringify({app:'cavabskan',exams:S.exams,students:S.students,results:S.results})],{type:'application/json'}))}};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b)});
+document.addEventListener('input',ev=>{const k=ev.target.dataset.in;if(k==='ct')return links();if(k==='rq'){fq=ev.target.value;$('#rl').innerHTML=resL(cur,ranked(cur),layout(cur).pages.length)}if(k==='sq'){sq=ev.target.value;$('#sl').innerHTML=studL()}});
+const num=(t,d)=>{const x=t.value.replace(/\s/g,''),v=parseN(x);if(v==null||v<0){t.value=showP(d);toast('Rəqəm və ya kəsr yazın, məsələn 3,5 və ya 100/29');return d}return x.includes('/')?x:v};
+document.addEventListener('change',async ev=>{const t=ev.target,c=t.dataset.c;if(!c)return;const rid=t.closest('[data-rid]')?.dataset.rid;
+  if(c==='pref'){pref[t.dataset.k]=t.checked;keepPref();if($('#snd'))links();return}
+  if(c==='ct'){const r=S.results.find(x=>x.id===Qs[qi]),s=stud(r.sid),p=normPhone($('#c-p').value),m=$('#c-e').value.trim(),nm=$('#c-n')?.value.trim();if(p===null||(m&&!MAIL.test(m)))return links();if(!s&&!nm)return links();put('students',{...(s||{id:'s'+r.sid,sid:r.sid,name:nm,group:exam(r.exam).group||''}),...(nm?{name:nm}:{}),phone:p,email:m});return links()}
+  if(c==='kv'){kv=t.value;return render()}if(c==='av'){av=t.value;return render()}if(c==='sort'){sortBy=t.value;$('#rl').innerHTML=resL(cur,ranked(cur),layout(cur).pages.length);return}if(c==='auto'){auto=t.checked;return}
+  if(c==='files'){const f=[...t.files];t.value='';return files(f)}
+  if(c==='restore'){try{const d=JSON.parse(await t.files[0].text());if(d.app!=='cavabskan')throw 0;ask(`${d.exams.length} imtahan və ${d.results.length} nəticə əlavə olunsun? Eyni olanlar əvəz ediləcək.`,'Bərpa et',()=>{COL.forEach(k=>(d[k]||[]).forEach(o=>o&&/^[\w-]+$/.test(o.id)&&put(k,o)));render();toast('Bərpa olundu')})}catch{toast('Bu fayl CavabSkan surəti deyil')}t.value='';return}
+  if(rid){const r=clone(S.results.find(x=>x.id===rid)),e=exam(r.exam);
+    if(c==='ra'){const q=questions(e)[t.dataset.n-1];let v=t.value.trim();if(q.type==='open')v=v.replace('.',',');if(q.type==='match')v=v?v.split(/[\s|]+/).concat('','').slice(0,3).map(x=>x.replace(/[^a-e]/g,'')).join('|'):'';r.ans[q.n]=v;r.flags=(r.flags||[]).filter(n=>n!==q.n);put('results',r)}
+    if(c==='rvar'){r.variant=t.value;put('results',r)}
+    if(c==='rsid'){const s=t.value.trim().padStart(4,'0'),id=r.exam+'-'+s;if(!/^\d{4}$/.test(s)||S.results.some(x=>x.id===id)){t.value=r.sid;return toast('Bu nömrə yanlışdır və ya artıq nəticəsi var')}for(let p=0;p<4;p++){const b=await tx('img','readonly',x=>x.get(rid+'-'+p));if(b)await tx('img','readwrite',x=>x.put(b,id+'-'+p))}drop('results',rid);const st=S.students.find(x=>x.sid===s);put('results',{...r,id,sid:s,name:st?st.name:''});const y=$('#dlg').scrollTop;render();await dRes(id);$('#dlg').scrollTop=y;return}
+    const y=$('#dlg').scrollTop;render();const p=dRes(rid);$('#dlg').scrollTop=y;await p;$('#dlg').scrollTop=y;return}
+  if(!cur)return;const e=clone(cur);
+  if(c==='name')e.name=t.value.trim()||e.name;else if(c==='group'||c==='date')e[c]=t.value.trim();else if(c==='partial'||c==='floor0')e[c]=t.checked;else if(c==='variants'){e.variants=+t.value;struct(e)}
+  else if(c==='ko'){(e.keys[kv]||(e.keys[kv]={}))[t.dataset.n]=t.value.trim().replace(/\s/g,'');if(e.lay>=2&&t.value.includes('-'))toast('Vərəqdə - işarəsi yoxdur, müdavim mənfi cavabı kodlaşdıra bilməyəcək.')}
+  else if(c==='pt'){const q=questions(e)[t.dataset.n-1];e.pts={...e.pts,[q.n]:num(t,q.raw)}}
+  else if(c.startsWith('s.')){const k=c.slice(2),s=e.sections[+t.dataset.i];if(k==='type'){s.type=t.value;e.pts={};struct(e)}else if(k==='opts'){s.opts=+t.value;struct(e)}else if(k==='count'){const o=s.count;s.count=Math.min(200,Math.max(1,Math.round(+t.value)||1));e.lay=5;t.value=s.count;if(layout(e).pages.length>4){s.count=t.value=o;return toast('Bir imtahan ən çoxu 4 səhifə ola bilər')}e.pts={};struct(e)}else{if(k==='neg')t.value=t.value.trim().replace(/^[-−]/,'');s[k]=num(t,s[k]);if(k==='pts'){let n=0;e.sections.forEach((x,i)=>{for(let j=0;j<x.count;j++){n++;if(i===+t.dataset.i)delete e.pts[n]}})}}}
+  put('exams',e);cur=e;sub();if(tab!=='acar'){$('#xt').textContent=e.name;if(c==='s.type')render();else if($('#pv'))redraw()}});
+addEventListener('pagehide',()=>cam.stop());
+window.cavabskan={S,scanImage,fakePhoto,fake,layout,drawSheet,questions,demoExam,sections,grade,excel,makePDF,normPhone,parseLine,message};
+boot();
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body></html>
