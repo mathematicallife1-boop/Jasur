@@ -906,8 +906,12 @@ function start(id){cur=quizzes.find(q=>q.id===id);if(me&&me.role==="student"&&cu
   begin()}
 function begin(){ans=[];idx=0;qt=[];qS=Date.now();fin=false;leaves=0;warn="";reason="";lim=(cur.mins||0)*60;t0=Date.now();view="take";stopT();
   tmr=setInterval(tick,500);render()}
+let pickT=0;
+document.addEventListener("click",e=>{const t=e.target;if(view==="take"&&t&&t.tagName==="INPUT"&&t.type==="file")pickT=Date.now()},true);
 document.addEventListener("visibilitychange",()=>{
   if(view!=="take"||fin)return;
+  if(document.hidden&&pickT&&Date.now()-pickT<180000){qMark();return}
+  if(!document.hidden)pickT=0;
   if(document.hidden){qMark();leaves++;if(leaves>=MAXL){reason="leave";finish(true)}else{warn=`⚠ Səhifədən çıxdınız (${leaves}/${MAXL}). ${MAXL} dəfə çıxsanız sınaq avtomatik bitəcək.`}}
   else if(!fin){qS=Date.now();take()}});
 function tick(){const e=$("tm");if(!e)return;
